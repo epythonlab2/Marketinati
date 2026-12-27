@@ -1,11 +1,12 @@
 import asyncio
 from collections.abc import Iterator
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.app.core import database
-from backend.app.core.config import Settings, get_settings
+from backend.app.core.config import get_settings
 
 
 @pytest.fixture(autouse=True)
@@ -65,7 +66,7 @@ def test_missing_database_url_has_actionable_error(
     monkeypatch.setattr(
         database,
         "get_settings",
-        lambda: Settings(_env_file=None, database_url=None),
+        lambda: SimpleNamespace(database_url=None),
     )
 
     with pytest.raises(RuntimeError, match="DATABASE_URL is not configured"):
