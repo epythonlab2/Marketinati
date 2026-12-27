@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.app.core import database
-from backend.app.core.config import get_settings
+from backend.app.core.config import Settings, get_settings
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +59,15 @@ def test_engine_and_session_factory_use_async_postgresql(
     asyncio.run(database.dispose_database_engine())
 
 
-def test_missing_database_url_has_actionable_error() -> None:
+def test_missing_database_url_has_actionable_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        database,
+        "get_settings",
+        lambda: Settings(_env_file=None, database_url=None),
+    )
+
     with pytest.raises(RuntimeError, match="DATABASE_URL is not configured"):
         database.get_engine()
 
