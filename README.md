@@ -1,111 +1,63 @@
-# AI Market Research Platform
+# Marketinati
 
-## About the Project
+**AI-powered market research**
 
-The AI Market Research Platform is a project designed to help entrepreneurs, businesses, and researchers understand markets and make better business decisions.
+Marketinati helps entrepreneurs, businesses, and researchers understand markets and make better business decisions. It will collect and analyze permitted public information to identify customer problems, examine market demand, study competitors, and discover potential business opportunities.
 
-The platform will collect and analyze publicly available information to identify customer problems, understand market demand, study competitors, and discover potential business opportunities.
+## What Marketinati aims to do
 
-The goal is to make market research easier, more accessible, and less time-consuming.
+- Discover business opportunities across industries and locations.
+- Identify customer needs, problems, and expectations.
+- Research public demand signals and market trends.
+- Analyze competitors, products, services, and pricing.
+- Assess potential market gaps using traceable evidence.
+- Produce structured market research reports with sources and limitations.
 
-## Main Objectives
+## Planned capabilities
 
-- Discover business opportunities in different markets.
-- Identify problems and needs that customers experience.
-- Research what people are searching for online.
-- Analyze competitors and their products or services.
-- Understand customer feedback, reviews, and complaints.
-- Investigate market trends and demand.
-- Produce structured market research reports supported by evidence.
+1. **Market discovery:** Research industries, locations, business ideas, and emerging opportunities.
+2. **Customer research:** Identify customer needs, complaints, expectations, and available evidence about purchasing behavior.
+3. **Competitor intelligence:** Find competitors and compare their offerings, prices, positioning, and publicly evidenced weaknesses.
+4. **Demand analysis:** Examine available statistics, search-interest signals, customer discussions, and other permitted evidence.
+5. **Opportunity assessment:** Evaluate possible market gaps while distinguishing evidence from assumptions.
+6. **Research reports:** Generate organized reports with findings, source references, comparisons, charts, and recommendations.
 
-## Planned Features
+## Technology
 
-### 1. Market Discovery
-Research industries, locations, business ideas, and emerging opportunities.
-
-### 2. Customer Research
-Identify customer needs, complaints, expectations, and purchasing behavior.
-
-### 3. Competitor Analysis
-Find existing competitors and compare their products, services, prices, and weaknesses.
-
-### 4. Market Demand Analysis
-Investigate search activity, available statistics, customer discussions, and other demand signals.
-
-### 5. Opportunity Analysis
-Identify potential market gaps and assess business opportunities using available evidence.
-
-### 6. Research Reports
-Generate organized reports containing findings, source references, comparisons, charts, and recommendations.
-
-## Technology Stack
-
-The project will prioritize free and open-source technologies.
+The project prioritizes free and open-source technologies.
 
 | Component | Technology |
 |---|---|
-| Frontend | React + Vite |
+| Frontend | React + Vite + Tailwind CSS |
 | Backend | Python + FastAPI |
 | Database | PostgreSQL |
-| Local AI models | Ollama |
+| Local AI runtime | Ollama |
 | Data analysis | Pandas + NumPy |
 | Machine learning | Scikit-learn |
 | Charts | Recharts |
 | Version control | Git + GitHub |
 
-The technology choices may be adjusted during development.
+## Development principles
 
-## Development Approach
+- No development budget is assumed.
+- Prefer free and open-source software.
+- Run AI models locally where practical.
+- Do not require paid API services, subscriptions, commercial datasets, or paid hosting.
+- Develop and test locally before considering deployment.
+- Use only public information that may lawfully and permissibly be collected.
 
-This project starts with no development budget.
+## Research integrity
 
-The development approach is to:
+Marketinati must distinguish verified facts from interpretation, estimates, hypotheses, and unknowns. Important findings should include their sources, collection or publication dates where available, supporting evidence, confidence, and limitations.
 
-- Use free and open-source software.
-- Run AI models locally whenever practical.
-- Avoid paid API dependencies.
-- Use publicly available information and datasets.
-- Develop and test the application on a local computer.
-- Avoid paid hosting during the initial development stage.
+The application must not present unsupported estimates or AI-generated claims as confirmed market facts. It must disclose sparse coverage, conflicting evidence, unavailable sources, and uncertainty.
 
-Free services may have usage restrictions. The project will not depend on unlimited free access to external services.
+## Development status
 
-## Development Roadmap
+**Status: Initial development**
 
-- [ ] Project setup and initial architecture
-- [ ] Frontend dashboard
-- [ ] Backend API
-- [ ] Database design
-- [ ] Local AI model integration
-- [ ] Market discovery module
-- [ ] Customer research module
-- [ ] Competitor analysis module
-- [ ] Market demand analysis
-- [ ] Opportunity assessment
-- [ ] Research report generation
-- [ ] Testing and documentation
-
-## Research Principles
-
-The platform should distinguish verified information from assumptions.
-
-Important findings should include:
-
-- Information sources
-- Publication or collection dates, where available
-- Supporting evidence
-- Confidence and limitations
-- Clear explanations of how conclusions were reached
-
-The platform should never present unsupported estimates as confirmed market facts.
-
-## Project Status
-
-**Status: Planning and initial development**
-
-This project is being developed step by step, beginning with market discovery and expanding into additional research capabilities.
+The MVP is local-first and single-user. Development follows the approved scope and milestone roadmap recorded in the GitHub issues.
 
 ## License
 
-This project is licensed under the MIT License.
-:::
+MIT
