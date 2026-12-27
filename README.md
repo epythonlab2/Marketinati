@@ -60,4 +60,4 @@ The MVP is local-first and single-user. Development follows the approved scope a
 
 ## License
 
-MIT
+No open-source license has been selected yet. Until a license is approved and added to the repository, reuse and redistribution permissions should not be assumed.
