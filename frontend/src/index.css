@@ -1,11 +1,25 @@
 @import "tailwindcss";
 
 /*
- * Marketinati brand palette
- * Deep navy communicates trust and analytical depth.
- * Teal is the primary accent for insight, clarity, and discovery.
+ * Marketinati design system
+ * Dark-first interface built around deep navy and teal.
+ * Prefer semantic tokens below over one-off color values.
  */
+
 @theme {
+  /* Brand palette */
+  --color-brand-50: #e6fffb;
+  --color-brand-100: #bff7ee;
+  --color-brand-200: #8cebdd;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  /* Existing utility palette used by the application shell */
   --color-slate-950: #071a2b;
   --color-slate-900: #0b2540;
   --color-slate-800: #17364d;
@@ -17,6 +31,12 @@
   --color-cyan-400: #2dd4bf;
   --color-cyan-500: #14b8a6;
   --color-cyan-600: #0d9488;
+
+  /* Semantic status colors */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
+  --color-info: #60a5fa;
 }
 
 :root {
@@ -28,23 +48,380 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #071a2b;
-  color: #eef6fa;
+
+  /* Backgrounds and surfaces */
+  --app-bg: #071a2b;
+  --surface-1: #0b2540;
+  --surface-2: #102d49;
+  --surface-3: #17364d;
+  --surface-overlay: rgb(4 17 29 / 88%);
+
+  /* Text */
+  --text-primary: #eef6fa;
+  --text-secondary: #c6d7e2;
+  --text-muted: #8aa3b5;
+  --text-disabled: #60798b;
+
+  /* Brand and interaction */
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-active: #14b8a6;
+  --accent-contrast: #071a2b;
+  --focus-ring: #2dd4bf;
+
+  /* Borders and feedback */
+  --border-subtle: rgb(138 163 181 / 16%);
+  --border-default: #28516a;
+  --border-strong: #42677f;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --info: #60a5fa;
+
+  /* Shape, spacing, and elevation */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --shadow-card: 0 12px 32px rgb(0 0 0 / 18%);
+  --shadow-popover: 0 18px 48px rgb(0 0 0 / 28%);
+
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background: var(--app-bg);
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #071a2b;
+  background: var(--app-bg);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
 }
 
 ::selection {
-  color: #071a2b;
-  background: #5eead4;
+  color: var(--accent-contrast);
+  background: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid #2dd4bf;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+:where(input, select, textarea, button):focus-visible {
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Layout primitives */
+.page-container {
+  width: min(100% - 2rem, 80rem);
+  margin-inline: auto;
+}
+
+.surface {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card);
+}
+
+.divider {
+  height: 1px;
+  border: 0;
+  background: var(--border-subtle);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  min-height: 2.625rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  border-color: var(--border-default);
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(198 215 226 / 8%);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: #9f3449;
+  color: #fff1f2;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #be4058;
+}
+
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.btn-lg {
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.9375rem;
+}
+
+/* Forms */
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  padding: 0.625rem 0.8125rem;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.form-control:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.form-control:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 14%);
+}
+
+.form-control:disabled {
+  background: var(--surface-1);
+  color: var(--text-disabled);
+  opacity: 0.7;
+}
+
+.form-textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.form-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgb(251 113 133 / 14%);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent-active);
+}
+
+/* Status labels and feedback */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 0.1875rem 0.625rem;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.badge-success {
+  border-color: rgb(52 211 153 / 28%);
+  background: rgb(52 211 153 / 10%);
+  color: var(--success);
+}
+
+.badge-warning {
+  border-color: rgb(251 191 36 / 28%);
+  background: rgb(251 191 36 / 10%);
+  color: var(--warning);
+}
+
+.badge-danger {
+  border-color: rgb(251 113 133 / 28%);
+  background: rgb(251 113 133 / 10%);
+  color: var(--danger);
+}
+
+.alert {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  padding: 0.875rem 1rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.alert-success {
+  border-color: rgb(52 211 153 / 30%);
+  background: rgb(52 211 153 / 8%);
+}
+
+.alert-warning {
+  border-color: rgb(251 191 36 / 30%);
+  background: rgb(251 191 36 / 8%);
+}
+
+.alert-danger {
+  border-color: rgb(251 113 133 / 30%);
+  background: rgb(251 113 133 / 8%);
+}
+
+.alert-info {
+  border-color: rgb(96 165 250 / 30%);
+  background: rgb(96 165 250 / 8%);
 }
