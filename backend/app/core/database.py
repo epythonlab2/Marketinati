@@ -23,9 +23,7 @@ def get_engine() -> AsyncEngine:
     """Return the process-wide database engine."""
     database_url = get_settings().database_url
     if database_url is None:
-        raise RuntimeError(
-            "DATABASE_URL is not configured. Set it in the local .env file."
-        )
+        raise RuntimeError("DATABASE_URL is not configured. Set it in the local .env file.")
     return create_database_engine(database_url)
 
 
