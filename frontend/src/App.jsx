@@ -5,13 +5,16 @@ function App() {
     <main className="min-h-screen bg-slate-950 px-6 py-10 text-slate-100 sm:px-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-6xl flex-col">
         <header className="flex items-center justify-between border-b border-slate-800 pb-6">
-          <a
-            className="text-xl font-semibold tracking-tight text-white"
-            href="/"
-            aria-label="Marketinati home"
-          >
-            Marketinati
-          </a>
+          <div className="flex items-center gap-3">
+            <img
+              src="/marketinati-icon.svg"
+              alt="Marketinati"
+              className="h-10 w-10"
+            />
+            <span className="text-xl font-bold tracking-tight text-white">
+              Marketinati
+            </span>
+          </div>
           <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">
             Local development
           </span>
