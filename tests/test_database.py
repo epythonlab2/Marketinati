@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import Iterator
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -9,7 +9,7 @@ from backend.app.core.config import get_settings
 
 
 @pytest.fixture(autouse=True)
-def clear_database_caches() -> AsyncIterator[None]:
+def clear_database_caches() -> Iterator[None]:
     get_settings.cache_clear()
     database.get_session_factory.cache_clear()
     database.get_engine.cache_clear()
@@ -82,13 +82,14 @@ def test_request_session_is_closed_after_dependency_finishes(
             self.closed = True
 
     context = FakeSessionContext()
-    monkeypatch.setattr(database, "get_session_factory", lambda: lambda: context)
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "get_session_factory", lambda: lambda: context)
 
-    async def exercise_dependency() -> None:
-        generator = database.get_db_session()
-        session = await anext(generator)
-        assert session is context.session
-        await generator.aclose()
-        assert context.closed is True
+        async def exercise_dependency() -> None:
+            generator = database.get_db_session()
+            session = await anext(generator)
+            assert session is context.session
+            await generator.aclose()
+            assert context.closed is True
 
-    asyncio.run(exercise_dependency())
+        asyncio.run(exercise_dependency())
