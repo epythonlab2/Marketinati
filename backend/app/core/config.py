@@ -10,10 +10,11 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        env_prefix="MARKETINATI_",
     )
 
-    marketly_env: str = "development"
-    marketly_log_level: str = "INFO"
+    env: str = "development"
+    log_level: str = "INFO"
 
 
 @lru_cache

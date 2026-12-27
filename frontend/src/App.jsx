@@ -8,9 +8,9 @@ function App() {
           <a
             className="text-xl font-semibold tracking-tight text-white"
             href="/"
-            aria-label="Marketly home"
+            aria-label="Marketinati home"
           >
-            Marketly
+            Marketinati
           </a>
           <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">
             Local development
@@ -25,8 +25,8 @@ function App() {
             Understand the market before you build.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-            Marketly is being built to help explore customer needs, market
-            demand, and competitors using traceable public evidence.
+            Marketinati helps explore customer needs, market demand, and
+            competitors using traceable public evidence.
           </p>
           <div className="mt-10 inline-flex w-fit items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 text-sm text-slate-300">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -36,7 +36,7 @@ function App() {
 
         <footer className="border-t border-slate-800 pt-5 text-xs text-slate-500">
           <p>API configuration: {API_BASE_URL}</p>
-          <p className="mt-2">Marketly · Local-first development</p>
+          <p className="mt-2">Marketinati · Local-first development</p>
         </footer>
       </div>
     </main>
