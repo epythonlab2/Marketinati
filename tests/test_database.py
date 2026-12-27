@@ -36,7 +36,7 @@ def test_database_url_rejects_sync_driver(
         "postgresql+psycopg://marketinati:secret@127.0.0.1:5432/marketinati",
     )
 
-    with pytest.raises(ValueError, match="postgresql\+asyncpg"):
+    with pytest.raises(ValueError, match=r"postgresql\+asyncpg"):
         get_settings()
 
 
