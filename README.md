@@ -110,6 +110,27 @@ CREATE DATABASE marketinati OWNER marketinati;
 
 Use a strong local password and keep it only in your local `.env` file.
 
+Apply the version-controlled PostgreSQL schema from the repository root:
+
+```bash
+uv run alembic upgrade head
+uv run alembic current
+```
+
+To verify that the database schema matches the SQLAlchemy models:
+
+```bash
+uv run alembic check
+```
+
+Only test downgrade/reapply against a disposable development database because
+downgrading to `base` drops the application tables:
+
+```bash
+uv run alembic downgrade base
+uv run alembic upgrade head
+```
+
 ### 5. Start the backend
 
 From the repository root:
@@ -151,7 +172,11 @@ From the repository root, run backend checks:
 ```bash
 uv run ruff check .
 uv run pytest
+uv run alembic history
 ```
+
+Migration commands require a configured PostgreSQL database. The baseline
+unit tests do not require a running database.
 
 From the `frontend/` directory, run frontend checks:
 
