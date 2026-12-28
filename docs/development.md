@@ -1,6 +1,6 @@
 # Marketinati local development
 
-Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
+Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL with SQLAlchemy and Alembic migrations, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
 
 ## Prerequisites
 
@@ -36,6 +36,21 @@ DATABASE_URL=postgresql+asyncpg://marketinati:your-local-password@127.0.0.1:5432
 
 Create the local database and role using your PostgreSQL installation. Replace the example password with a local secret. Do not commit `.env` or put real passwords, API keys, tokens, or private data in Git.
 
+Apply and inspect the schema from the repository root:
+
+```bash
+uv run alembic upgrade head
+uv run alembic current
+uv run alembic check
+```
+
+For a destructive downgrade/reapply check, use only a disposable database:
+
+```bash
+uv run alembic downgrade base
+uv run alembic upgrade head
+```
+
 ## Backend
 
 Install the project and development dependencies:
@@ -57,7 +72,11 @@ Run backend checks:
 ```bash
 uv run ruff check .
 uv run pytest
+uv run alembic history
 ```
+
+Alembic commands require a configured PostgreSQL database. The unit test suite
+checks the migration chain and configuration without requiring PostgreSQL.
 
 ## Frontend
 
