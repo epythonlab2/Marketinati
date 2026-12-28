@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, UniqueConstraint, inspect
 from sqlalchemy.dialects import postgresql
-from sqlalchemy.schema import CreateTable
 from sqlalchemy.orm import configure_mappers
+from sqlalchemy.schema import CreateTable
 
 from backend.app.models import (
     Base,
