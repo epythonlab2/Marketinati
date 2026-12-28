@@ -7,13 +7,13 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
-    JSON,
     CheckConstraint,
     Column,
     DateTime,
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
     Table,
     Text,
@@ -43,6 +43,7 @@ finding_evidence = Table(
         ForeignKey("evidence.id", ondelete="RESTRICT"),
         primary_key=True,
     ),
+    Index("ix_finding_evidence_evidence_id", "evidence_id"),
 )
 
 
