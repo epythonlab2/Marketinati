@@ -32,6 +32,10 @@ erDiagram
         int run_number
         string status
         text query
+        string ai_provider
+        string ai_model
+        string ai_model_version
+        json ai_settings
         json recovery_metadata
         timestamptz created_at
         timestamptz updated_at
@@ -87,7 +91,10 @@ erDiagram
 
 - **Project:** saved research subject, industry, target geography, and project settings.
 - **ResearchRun:** one execution of a project's research query. A unique per-project
-  run number and timestamps preserve the history of repeated research.
+  run number and timestamps preserve the history of repeated research. Provider,
+  model, optional model version, and non-secret generation settings are recorded
+  per run so results remain reproducible when the AI backend changes. Never store
+  API keys or other secrets in this metadata.
 - **Source:** a project-level registry entry for a public source, including canonical
   URL, publisher, source type, retrieval state, and permission-review metadata.
 - **Evidence:** a captured excerpt, statistic, observation, or dataset row. It always
