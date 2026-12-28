@@ -200,7 +200,7 @@ class Evidence(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     research_run: Mapped[ResearchRun] = relationship(back_populates="evidence_items")
     source: Mapped[Source] = relationship(back_populates="evidence_items")
     findings: Mapped[list[Finding]] = relationship(
-        secondary="finding_evidence", back_populates="evidence_items", passive_deletes=True
+        secondary="finding_evidence", back_populates="evidence_items", passive_deletes="all"
     )
 
 
