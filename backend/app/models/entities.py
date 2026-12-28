@@ -99,6 +99,10 @@ class ResearchRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error_message: Mapped[str | None] = mapped_column(Text)
+    ai_provider: Mapped[str | None] = mapped_column(String(40))
+    ai_model: Mapped[str | None] = mapped_column(String(160))
+    ai_model_version: Mapped[str | None] = mapped_column(String(120))
+    ai_settings: Mapped[dict[str, Any]] = mapped_column(JSON_DOCUMENT, nullable=False, default=dict)
     recovery_metadata: Mapped[dict[str, Any]] = mapped_column(
         JSON_DOCUMENT, nullable=False, default=dict
     )
