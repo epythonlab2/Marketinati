@@ -19,7 +19,7 @@ Marketinati helps entrepreneurs, businesses, and researchers understand markets 
 |---|---|
 | Frontend | React, Vite, Tailwind CSS |
 | Backend | Python, FastAPI |
-| Database | PostgreSQL, SQLAlchemy 2.x, asyncpg |
+| Database | PostgreSQL, SQLAlchemy 2.x, asyncpg, Alembic migrations |
 | Local AI runtime | Ollama (planned integration) |
 | Data analysis and machine learning | Pandas, NumPy, Scikit-learn (planned) |
 | Charts | Recharts (planned) |
