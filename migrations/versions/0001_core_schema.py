@@ -55,6 +55,14 @@ def upgrade() -> None:
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("error_message", sa.Text(), nullable=True),
+        sa.Column("ai_provider", sa.String(length=40), nullable=True),
+        sa.Column("ai_model", sa.String(length=160), nullable=True),
+        sa.Column("ai_model_version", sa.String(length=120), nullable=True),
+        sa.Column(
+            "ai_settings",
+            postgresql.JSONB(astext_type=sa.Text()),
+            nullable=False,
+        ),
         sa.Column(
             "recovery_metadata",
             postgresql.JSONB(astext_type=sa.Text()),
