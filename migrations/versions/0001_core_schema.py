@@ -1,6 +1,6 @@
 """Create the initial Marketinati research schema."""
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from alembic import op
 import sqlalchemy as sa
@@ -132,7 +132,8 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.CheckConstraint(
-            "source_type IN ('website', 'news', 'government', 'dataset', 'social', 'report', 'other')",
+            "source_type IN ('website', 'news', 'government', 'dataset', "
+            "'social', 'report', 'other')",
             name="ck_sources_source_type",
         ),
         sa.CheckConstraint(
