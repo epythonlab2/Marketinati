@@ -128,7 +128,8 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "sources"
     __table_args__ = (
         CheckConstraint(
-            "source_type IN ('website', 'news', 'government', 'dataset', 'social', 'report', 'other')",
+            "source_type IN ('website', 'news', 'government', 'dataset', "
+            "'social', 'report', 'other')",
             name="ck_sources_source_type",
         ),
         CheckConstraint(
