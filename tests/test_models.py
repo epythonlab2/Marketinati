@@ -102,6 +102,7 @@ def test_json_fields_compile_to_postgresql_jsonb() -> None:
     assert "JSONB" in statement
     assert Project.__table__.c.settings.nullable is False
     assert ResearchRun.__table__.c.recovery_metadata.nullable is False
+    assert ResearchRun.__table__.c.ai_settings.nullable is False
 
 
 def test_no_account_or_user_tables_are_introduced() -> None:
@@ -116,3 +117,13 @@ def test_model_defaults_are_python_serialization_safe() -> None:
     assert Project.__table__.c.settings.default.arg is dict
     assert Competitor.__table__.c.strengths.default.arg is list
     assert Report.__table__.c.content.default.arg is dict
+
+
+def test_research_runs_record_provider_and_model_provenance() -> None:
+    columns = ResearchRun.__table__.columns
+
+    assert columns["ai_provider"].nullable is True
+    assert columns["ai_model"].nullable is True
+    assert columns["ai_model_version"].nullable is True
+    assert columns["ai_settings"].nullable is False
+    assert columns["ai_settings"].default.arg is dict
