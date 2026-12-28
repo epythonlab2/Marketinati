@@ -9,11 +9,13 @@ from uuid import UUID
 from sqlalchemy import (
     JSON,
     CheckConstraint,
+    Column,
     DateTime,
     ForeignKey,
     Index,
     Integer,
     String,
+    Table,
     Text,
     UniqueConstraint,
     Uuid,
@@ -25,6 +27,23 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 JSON_DOCUMENT = JSON().with_variant(JSONB(), "postgresql")
+
+finding_evidence = Table(
+    "finding_evidence",
+    Base.metadata,
+    Column(
+        "finding_id",
+        Uuid(as_uuid=True),
+        ForeignKey("findings.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "evidence_id",
+        Uuid(as_uuid=True),
+        ForeignKey("evidence.id", ondelete="RESTRICT"),
+        primary_key=True,
+    ),
+)
 
 
 class Project(UUIDPrimaryKeyMixin, TimestampMixin, Base):
