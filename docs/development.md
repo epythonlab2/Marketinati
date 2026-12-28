@@ -1,6 +1,6 @@
 # Marketinati local development
 
-Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
+Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL with SQLAlchemy and Alembic migrations, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
 
 ## Prerequisites
 
