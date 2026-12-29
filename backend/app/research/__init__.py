@@ -1,5 +1,12 @@
-"""Research execution lifecycle and persistence helpers."""
+"""Research execution, persistence, and normalization helpers."""
 
+from backend.app.research.normalization import (
+    IssueCode,
+    NormalizationIssue,
+    NormalizedResearchRecord,
+    RawSourceRecord,
+    normalize_record,
+)
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -12,8 +19,13 @@ from backend.app.research.run_lifecycle import (
 
 __all__ = [
     "InvalidResearchRunTransition",
-    "expire_timed_out_run",
+    "IssueCode",
+    "NormalizationIssue",
+    "NormalizedResearchRecord",
+    "RawSourceRecord",
     "ResearchRunStatus",
+    "expire_timed_out_run",
+    "normalize_record",
     "recover_interrupted_run",
     "request_run_cancellation",
     "retry_research_run",
