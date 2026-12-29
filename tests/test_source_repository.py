@@ -172,3 +172,17 @@ def test_list_sources_can_intersect_project_and_research_run_scopes() -> None:
         assert "evidence.research_run_id =" in sql
 
     asyncio.run(exercise())
+
+@pytest.mark.parametrize(
+    ("limit", "offset"),
+    [(0, 0), (101, 0), (20, -1), (True, 0)],
+)
+def test_list_sources_rejects_unsafe_pagination(limit: int, offset: int) -> None:
+    session = SimpleNamespace(scalars=AsyncMock())
+
+    async def exercise() -> None:
+        with pytest.raises(ValueError):
+            await list_sources(session, project_id=uuid4(), limit=limit, offset=offset)
+        session.scalars.assert_not_awaited()
+
+    asyncio.run(exercise())
