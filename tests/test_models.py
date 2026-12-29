@@ -107,8 +107,7 @@ def test_json_fields_compile_to_postgresql_jsonb() -> None:
 
 def test_no_account_or_user_tables_are_introduced() -> None:
     assert not any(
-        name in Base.metadata.tables
-        for name in ("users", "accounts", "profiles", "roles")
+        name in Base.metadata.tables for name in ("users", "accounts", "profiles", "roles")
     )
 
 
