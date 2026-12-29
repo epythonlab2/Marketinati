@@ -43,8 +43,12 @@ async def create_or_get_active_research_run(
         raise ValueError("timeout_seconds must be greater than zero.")
     if max_retries < 0:
         raise ValueError("max_retries must not be negative.")
-    if idempotency_key is not None and not idempotency_key.strip():
-        raise ValueError("idempotency_key must be non-empty when provided.")
+    if idempotency_key is not None:
+        idempotency_key = idempotency_key.strip()
+        if not idempotency_key:
+            raise ValueError("idempotency_key must be non-empty when provided.")
+        if len(idempotency_key) > 128:
+            raise ValueError("idempotency_key must not exceed 128 characters.")
 
     timestamp = now or datetime.now(UTC)
     await session.execute(
