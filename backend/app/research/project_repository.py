@@ -44,7 +44,7 @@ async def create_project(
     name = name.strip()
     if len(name) > 160:
         raise ValueError("Project name must not exceed 160 characters.")
-    if status not in PROJECT_STATUSES:
+    if not isinstance(status, str) or status not in PROJECT_STATUSES:
         raise ValueError("Project status must be 'active' or 'archived'.")
     if description is not None and not isinstance(description, str):
         raise ValueError("Project description must be a string when provided.")
@@ -87,7 +87,7 @@ async def list_projects(
 ) -> list[Project]:
     """Return a stable page ordered by most recently updated project first."""
     _validate_pagination(limit, offset)
-    if status is not None and status not in PROJECT_STATUSES:
+    if status is not None and (not isinstance(status, str) or status not in PROJECT_STATUSES):
         raise ValueError("Project status must be 'active' or 'archived'.")
 
     statement = select(Project)
