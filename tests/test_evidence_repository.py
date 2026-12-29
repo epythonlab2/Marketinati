@@ -127,3 +127,35 @@ def test_timezone_aware_publication_datetime_maps_to_timestamp() -> None:
     record = make_record(published_at="2026-12-20T10:00:00+03:00")
 
     assert record.published_at == datetime(2026, 12, 20, 7, 0, tzinfo=UTC)
+
+
+
+def test_timezone_aware_publication_datetime_is_persisted_as_utc() -> None:
+    result = Mock()
+    result.scalar_one_or_none.return_value = Mock()
+    session = Mock()
+    session.execute = AsyncMock(return_value=result)
+    session.scalar = AsyncMock()
+    record = make_record(published_at="2026-12-20T10:00:00+03:00")
+
+    async def exercise() -> None:
+        await persist_normalized_evidence(session, record)
+
+        statement = session.execute.await_args.args[0]
+        params = statement.compile(dialect=dialect()).params
+        assert params["published_at"] == datetime(2026, 12, 20, 7, 0, tzinfo=UTC)
+
+    asyncio.run(exercise())
+
+
+def test_unsupported_metadata_value_is_rejected_before_database_write() -> None:
+    record = make_record(source_metadata={"unsupported": object()})
+    session = Mock()
+
+    async def exercise() -> None:
+        with pytest.raises(ValueError, match="Unsupported value"):
+            await persist_normalized_evidence(session, record)
+
+        session.execute.assert_not_called()
+
+    asyncio.run(exercise())
