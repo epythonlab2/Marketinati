@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from enum import StrEnum
-from typing import Any, Mapping
+from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -108,11 +109,7 @@ class NormalizedResearchRecord:
     def duplicate_key(self) -> tuple[UUID, UUID, str] | None:
         """Return the database-aligned exact-duplicate identity when available."""
 
-        if (
-            self.research_run_id is None
-            or self.source_id is None
-            or self.content_hash is None
-        ):
+        if self.research_run_id is None or self.source_id is None or self.content_hash is None:
             return None
         return self.research_run_id, self.source_id, self.content_hash
 
@@ -136,7 +133,7 @@ def _parse_captured_at(
         return None, IssueCode.INVALID_CAPTURED_AT
     if not isinstance(parsed, datetime) or parsed.tzinfo is None or parsed.utcoffset() is None:
         return None, IssueCode.INVALID_CAPTURED_AT
-    return parsed.astimezone(timezone.utc), None
+    return parsed.astimezone(UTC), None
 
 
 def _parse_published_at(
@@ -149,7 +146,7 @@ def _parse_published_at(
     if isinstance(value, datetime):
         if value.tzinfo is None or value.utcoffset() is None:
             return None, IssueCode.AMBIGUOUS_PUBLISHED_AT
-        return value.astimezone(timezone.utc), None
+        return value.astimezone(UTC), None
     if isinstance(value, date):
         return value, None
     try:
@@ -162,7 +159,7 @@ def _parse_published_at(
         return None, IssueCode.AMBIGUOUS_PUBLISHED_AT
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         return None, IssueCode.AMBIGUOUS_PUBLISHED_AT
-    return parsed.astimezone(timezone.utc), None
+    return parsed.astimezone(UTC), None
 
 
 def _normalize_geography(
@@ -197,7 +194,9 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
         content_hash = None
         code = IssueCode.MISSING_CONTENT if raw.content is None else IssueCode.INVALID_CONTENT
         issues.append(
-            NormalizationIssue(code, "content", "Source content must be a non-empty string.", raw.content)
+            NormalizationIssue(
+                code, "content", "Source content must be a non-empty string.", raw.content
+            )
         )
     elif not raw.content.strip():
         normalized_content = None
@@ -261,11 +260,7 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
             if captured_issue == IssueCode.MISSING_CAPTURED_AT
             else "Retrieval timestamp must be a valid timezone-aware datetime."
         )
-        issues.append(
-            NormalizationIssue(
-                captured_issue, "captured_at", message, raw.captured_at
-            )
-        )
+        issues.append(NormalizationIssue(captured_issue, "captured_at", message, raw.captured_at))
 
     if not isinstance(raw.extraction_metadata, Mapping) or not raw.extraction_metadata:
         code = (
@@ -344,9 +339,7 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
         geography=geography,
         extraction_metadata=extraction_metadata,
         source_metadata=(
-            dict(raw.source_metadata)
-            if isinstance(raw.source_metadata, Mapping)
-            else {}
+            dict(raw.source_metadata) if isinstance(raw.source_metadata, Mapping) else {}
         ),
         issues=tuple(issues),
     )

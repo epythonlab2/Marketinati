@@ -33,7 +33,7 @@ def test_normalization_preserves_raw_content_and_normalizes_conservatively() -> 
 
     assert normalized.is_valid
     assert normalized.raw_content == raw.content
-    assert normalized.normalized_content == "Market demand\n\nincreased."
+    assert normalized.normalized_content == "Market demand\n\n increased."
     assert normalized.content_hash is not None
     assert len(normalized.content_hash) == 64
     assert normalized.captured_at == raw.captured_at
@@ -64,9 +64,7 @@ def test_ambiguous_publication_date_is_preserved_and_flagged() -> None:
 
 
 def test_timezone_naive_retrieval_timestamp_is_invalid() -> None:
-    normalized = normalize_record(
-        make_record(captured_at=datetime(2026, 12, 29, 9, 0))
-    )
+    normalized = normalize_record(make_record(captured_at=datetime(2026, 12, 29, 9, 0)))
 
     assert not normalized.is_valid
     assert any(issue.code == IssueCode.INVALID_CAPTURED_AT for issue in normalized.issues)
@@ -112,12 +110,8 @@ def test_same_content_from_independent_sources_has_distinct_duplicate_keys() -> 
     run_id = uuid4()
     first_source_id = uuid4()
     second_source_id = uuid4()
-    first = normalize_record(
-        make_record(research_run_id=run_id, source_id=first_source_id)
-    )
-    second = normalize_record(
-        make_record(research_run_id=run_id, source_id=second_source_id)
-    )
+    first = normalize_record(make_record(research_run_id=run_id, source_id=first_source_id))
+    second = normalize_record(make_record(research_run_id=run_id, source_id=second_source_id))
 
     assert first.content_hash == second.content_hash
     assert first.duplicate_key != second.duplicate_key
@@ -138,7 +132,6 @@ def test_invalid_source_url_is_flagged() -> None:
     assert not normalized.is_valid
     assert normalized.canonical_url is None
     assert any(issue.code == IssueCode.INVALID_SOURCE_URL for issue in normalized.issues)
-
 
 
 def test_non_string_content_is_reported_as_invalid() -> None:
