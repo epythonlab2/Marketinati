@@ -44,6 +44,33 @@ Geography is accepted only from fields supplied by the caller. Field names and
 values must be non-empty strings. Values are trimmed but are not geocoded,
 translated, inferred, or supplemented. Missing geography remains missing.
 
+## Evidence persistence
+
+Use `persist_normalized_evidence(session, record)` to persist a valid normalized
+record. It writes normalized text to `evidence.content`, the SHA-256 fingerprint
+to `evidence.content_hash`, and the research-run/source UUIDs to their foreign-key
+columns.
+
+The evidence metadata document retains raw content, canonical URL, publisher,
+geography, extraction metadata, source metadata, raw retrieval/publication date
+values, and structured normalization issues. Metadata values are converted to
+JSON-safe primitives before any database write; unsupported values are rejected.
+
+Timezone-aware publication datetimes are stored in `evidence.published_at`.
+Date-only publication values remain date-only strings in metadata and are not
+converted to midnight timestamps. The normalized retrieval timestamp is stored
+in `evidence.captured_at`.
+
+Persistence uses the database unique constraint on
+`(research_run_id, source_id, content_hash)`. PostgreSQL arbitrates concurrent
+inserts: a duplicate insert returns the existing evidence row with
+`created == False`; a new row returns `created == True`. The repository does
+not commit or roll back. The caller owns the surrounding transaction.
+
+Invalid records and invalid persistence fields are rejected before database
+writes. Independent source UUIDs remain independent evidence even when their
+normalized content hashes match.
+
 ## Exact duplicate policy
 
 The content fingerprint alone is not a global identity. The duplicate key is
@@ -57,8 +84,7 @@ Identical content from different source UUIDs has a different key and remains
 separate evidence with independent provenance.
 
 No semantic similarity, paraphrase matching, or cross-source evidence merging
-is performed. Persistence code remains responsible for handling a matching
-duplicate key transactionally.
+is performed.
 
 ## Limitations
 
