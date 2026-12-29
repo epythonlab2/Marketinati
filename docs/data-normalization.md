@@ -1,0 +1,69 @@
+# Research Data Normalization
+
+Marketinati normalizes extracted source records before they are reused as research
+evidence. The normalization layer is deterministic, provider-neutral, and does not
+perform network retrieval or AI inference.
+
+## Raw record and provenance
+
+A raw record carries its original content, research-run UUID, source UUID,
+canonical HTTP(S) URL, retrieval timestamp, extraction metadata, and optional
+publisher, locator, publication date, geography, and source metadata.
+
+The original content and raw date values are retained in the normalized result.
+Required provenance failures are represented as structured issues. A record with
+blocking provenance or content issues has `is_valid == False` and must not be
+persisted as valid evidence.
+
+Extraction metadata must be a non-empty mapping with non-empty string keys.
+Retrieval timestamps must be valid timezone-aware datetimes and are converted to
+UTC. Source URLs must use HTTP or HTTPS and include a host.
+
+## Text normalization
+
+Text is normalized to Unicode NFC, line endings are converted to LF, and leading
+and trailing whitespace is removed. Internal wording, punctuation, line breaks,
+and spacing are not rewritten. The raw content remains available unchanged.
+
+The SHA-256 fingerprint is calculated from UTF-8 encoded normalized content.
+The fingerprint is stable for the same normalized text.
+
+## Dates
+
+Retrieval timestamps require timezone information. They are normalized to UTC.
+
+Publication values are normalized only when unambiguous:
+- ISO calendar dates such as `2026-12-20` remain date-only values.
+- Timezone-aware datetimes are converted to UTC.
+- Ambiguous formats and timezone-naive datetimes are preserved as raw values
+  and reported with an issue. No timezone or date ordering is guessed.
+
+## Geography
+
+Geography is accepted only from fields supplied by the caller. Field names and
+values must be non-empty strings. Values are trimmed but are not geocoded,
+translated, inferred, or supplemented. Missing geography remains missing.
+
+## Exact duplicate policy
+
+The content fingerprint alone is not a global identity. The duplicate key is
+the tuple:
+
+`(research_run_id, source_id, content_hash)`
+
+This matches the existing evidence uniqueness scope. Repeated normalized content
+from the same source in the same research run has the same duplicate key.
+Identical content from different source UUIDs has a different key and remains
+separate evidence with independent provenance.
+
+No semantic similarity, paraphrase matching, or cross-source evidence merging
+is performed. Persistence code remains responsible for handling a matching
+duplicate key transactionally.
+
+## Limitations
+
+Normalization does not discover sources, retrieve pages, scrape websites, govern
+the source registry, import user files, verify publisher identity, validate
+geographic truth, or infer missing metadata. It does not decide whether a claim
+is true. Structured issues must be reviewed by downstream processing rather than
+silently discarded.
