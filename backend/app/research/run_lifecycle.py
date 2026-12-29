@@ -141,6 +141,23 @@ def retry_research_run(
     return run
 
 
+def expire_timed_out_run(
+    run: ResearchRun, *, now: datetime | None = None
+) -> bool:
+    """Fail an active run whose persisted deadline has elapsed."""
+    timestamp = now or _utc_now()
+    if ResearchRunStatus(run.status) not in _ACTIVE_STATUSES:
+        return False
+    if run.timeout_at is None or run.timeout_at > timestamp:
+        return False
+    run.status = ResearchRunStatus.FAILED.value
+    run.completed_at = timestamp
+    run.stage = "timed_out"
+    run.failure_reason = "Research run exceeded its configured time limit."
+    run.error_message = run.failure_reason
+    return True
+
+
 def recover_interrupted_run(
     run: ResearchRun, *, now: datetime | None = None
 ) -> ResearchRun:
@@ -154,7 +171,11 @@ def recover_interrupted_run(
     metadata["recovery_count"] = int(metadata.get("recovery_count", 0)) + 1
     run.recovery_metadata = metadata
 
+    if expire_timed_out_run(run, now=timestamp):
+        return run
     if run.retry_count < run.max_retries:
+        run.retry_count += 1
+        run.last_retry_at = timestamp
         run.status = ResearchRunStatus.QUEUED.value
         run.started_at = None
         run.completed_at = None
