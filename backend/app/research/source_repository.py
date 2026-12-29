@@ -31,13 +31,16 @@ def _validate_uuid(value: UUID, field_name: str) -> None:
         raise ValueError(f"{field_name} must be a UUID.")
 
 
-def _validate_optional_text(value: str | None, field_name: str, max_length: int) -> None:
+def _validate_optional_text(
+    value: str | None, field_name: str, max_length: int | None = None
+) -> None:
     if value is not None and (
-        not isinstance(value, str) or not value.strip() or len(value) > max_length
+        not isinstance(value, str)
+        or not value.strip()
+        or (max_length is not None and len(value) > max_length)
     ):
-        raise ValueError(
-            f"{field_name} must be a non-empty string of at most {max_length} characters."
-        )
+        limit = f" of at most {max_length} characters" if max_length is not None else ""
+        raise ValueError(f"{field_name} must be a non-empty string{limit}.")
 
 
 async def create_source(
@@ -62,9 +65,9 @@ async def create_source(
         or any(character.isspace() for character in canonical_url)
     ):
         raise ValueError("canonical_url must be a valid HTTP or HTTPS URL.")
-    _validate_optional_text(title, "title", 100_000)
+    _validate_optional_text(title, "title")
     _validate_optional_text(publisher, "publisher", 240)
-    if source_type not in SOURCE_TYPES:
+    if not isinstance(source_type, str) or source_type not in SOURCE_TYPES:
         raise ValueError("source_type is not supported by the source model.")
     if metadata_json is not None and not isinstance(metadata_json, Mapping):
         raise ValueError("metadata_json must be a mapping.")
