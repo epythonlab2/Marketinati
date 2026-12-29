@@ -1,8 +1,6 @@
 """Research execution, persistence, and normalization helpers."""
 
 from backend.app.research.evidence_repository import persist_normalized_evidence
-from backend.app.research.project_repository import create_project, get_project, list_projects
-from backend.app.research.source_repository import create_source, get_source, list_sources
 from backend.app.research.normalization import (
     IssueCode,
     NormalizationIssue,
@@ -10,6 +8,7 @@ from backend.app.research.normalization import (
     RawSourceRecord,
     normalize_record,
 )
+from backend.app.research.project_repository import create_project, get_project, list_projects
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -19,6 +18,7 @@ from backend.app.research.run_lifecycle import (
     retry_research_run,
     transition_research_run,
 )
+from backend.app.research.source_repository import create_source, get_source, list_sources
 
 __all__ = [
     "InvalidResearchRunTransition",

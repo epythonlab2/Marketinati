@@ -17,11 +17,7 @@ MAX_PAGE_SIZE = 100
 
 
 def _validate_pagination(limit: int, offset: int) -> None:
-    if (
-        isinstance(limit, bool)
-        or not isinstance(limit, int)
-        or not 1 <= limit <= MAX_PAGE_SIZE
-    ):
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_PAGE_SIZE:
         raise ValueError(f"limit must be between 1 and {MAX_PAGE_SIZE}.")
     if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
         raise ValueError("offset must be a non-negative integer.")
@@ -52,13 +48,9 @@ async def create_project(
         raise ValueError("Project status must be 'active' or 'archived'.")
     if description is not None and not isinstance(description, str):
         raise ValueError("Project description must be a string when provided.")
-    if industry is not None and (
-        not isinstance(industry, str) or len(industry) > 120
-    ):
+    if industry is not None and (not isinstance(industry, str) or len(industry) > 120):
         raise ValueError("Project industry must be a string of at most 120 characters.")
-    if geography is not None and (
-        not isinstance(geography, str) or len(geography) > 240
-    ):
+    if geography is not None and (not isinstance(geography, str) or len(geography) > 240):
         raise ValueError("Project geography must be a string of at most 240 characters.")
     if settings is not None and not isinstance(settings, Mapping):
         raise ValueError("Project settings must be a mapping.")
@@ -91,9 +83,7 @@ async def list_projects(
 ) -> list[Project]:
     """Return a stable page ordered by most recently updated project first."""
     _validate_pagination(limit, offset)
-    if status is not None and (
-        not isinstance(status, str) or status not in PROJECT_STATUSES
-    ):
+    if status is not None and (not isinstance(status, str) or status not in PROJECT_STATUSES):
         raise ValueError("Project status must be 'active' or 'archived'.")
 
     statement = select(Project)

@@ -16,9 +16,7 @@ from backend.app.research.project_repository import (
 
 
 def test_create_project_trims_name_flushes_and_leaves_transaction_open() -> None:
-    session = SimpleNamespace(
-        add=Mock(), flush=AsyncMock(), commit=Mock(), rollback=Mock()
-    )
+    session = SimpleNamespace(add=Mock(), flush=AsyncMock(), commit=Mock(), rollback=Mock())
     settings = {"region": "East Africa"}
 
     async def exercise() -> None:
@@ -52,9 +50,7 @@ def test_create_project_trims_name_flushes_and_leaves_transaction_open() -> None
         ({"settings": []}, "settings must be a mapping"),
     ],
 )
-def test_create_project_rejects_invalid_values(
-    overrides: dict[str, object], message: str
-) -> None:
+def test_create_project_rejects_invalid_values(overrides: dict[str, object], message: str) -> None:
     session = SimpleNamespace(add=Mock(), flush=AsyncMock())
     options: dict[str, object] = {"name": "Market research"}
     options.update(overrides)

@@ -16,9 +16,7 @@ from backend.app.research.source_repository import (
 
 
 def test_create_source_trims_values_flushes_and_leaves_transaction_open() -> None:
-    session = SimpleNamespace(
-        add=Mock(), flush=AsyncMock(), commit=Mock(), rollback=Mock()
-    )
+    session = SimpleNamespace(add=Mock(), flush=AsyncMock(), commit=Mock(), rollback=Mock())
     project_id = uuid4()
 
     async def exercise() -> None:
@@ -59,9 +57,7 @@ def test_create_source_trims_values_flushes_and_leaves_transaction_open() -> Non
         ({"metadata_json": []}, "metadata_json must be a mapping"),
     ],
 )
-def test_create_source_rejects_invalid_values(
-    overrides: dict[str, object], message: str
-) -> None:
+def test_create_source_rejects_invalid_values(overrides: dict[str, object], message: str) -> None:
     session = SimpleNamespace(add=Mock(), flush=AsyncMock())
     options: dict[str, object] = {
         "project_id": uuid4(),
@@ -172,6 +168,7 @@ def test_list_sources_can_intersect_project_and_research_run_scopes() -> None:
         assert "evidence.research_run_id =" in sql
 
     asyncio.run(exercise())
+
 
 @pytest.mark.parametrize(
     ("limit", "offset"),

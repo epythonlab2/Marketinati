@@ -12,19 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.models import Evidence, Source
 
-SOURCE_TYPES = frozenset(
-    {"website", "news", "government", "dataset", "social", "report", "other"}
-)
+SOURCE_TYPES = frozenset({"website", "news", "government", "dataset", "social", "report", "other"})
 DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
 
 
 def _validate_pagination(limit: int, offset: int) -> None:
-    if (
-        isinstance(limit, bool)
-        or not isinstance(limit, int)
-        or not 1 <= limit <= MAX_PAGE_SIZE
-    ):
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_PAGE_SIZE:
         raise ValueError(f"limit must be between 1 and {MAX_PAGE_SIZE}.")
     if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
         raise ValueError("offset must be a non-negative integer.")
@@ -124,8 +118,6 @@ async def list_sources(
         )
     if project_id is not None:
         statement = statement.where(Source.project_id == project_id)
-    statement = statement.distinct().order_by(
-        Source.created_at.desc(), Source.id.desc()
-    )
+    statement = statement.distinct().order_by(Source.created_at.desc(), Source.id.desc())
     result = await session.scalars(statement.limit(limit).offset(offset))
     return list(result.all())
