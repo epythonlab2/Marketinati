@@ -171,3 +171,20 @@ def test_partial_run_can_resume_and_complete() -> None:
         now=now + timedelta(minutes=2),
     )
     assert run.status == "completed"
+
+
+def test_restart_recovery_also_requeues_interrupted_partial_runs() -> None:
+    now = datetime(2026, 12, 29, 7, 0, tzinfo=UTC)
+    run = make_run(
+        status="partial",
+        retry_count=0,
+        max_retries=1,
+        progress={"completed": 2, "total": 4},
+    )
+
+    recover_interrupted_run(run, now=now)
+
+    assert run.status == "queued"
+    assert run.retry_count == 1
+    assert run.progress == {"completed": 2, "total": 4}
+    assert run.recovery_metadata["recovery_count"] == 1
