@@ -138,3 +138,27 @@ def test_invalid_source_url_is_flagged() -> None:
     assert not normalized.is_valid
     assert normalized.canonical_url is None
     assert any(issue.code == IssueCode.INVALID_SOURCE_URL for issue in normalized.issues)
+
+
+
+def test_non_string_content_is_reported_as_invalid() -> None:
+    normalized = normalize_record(make_record(content=123))
+
+    assert not normalized.is_valid
+    assert normalized.raw_content == 123
+    assert any(issue.code == IssueCode.INVALID_CONTENT for issue in normalized.issues)
+
+
+def test_malformed_source_metadata_is_reported() -> None:
+    normalized = normalize_record(make_record(source_metadata=None))
+
+    assert not normalized.is_valid
+    assert normalized.source_metadata == {}
+    assert any(issue.code == IssueCode.INVALID_SOURCE_METADATA for issue in normalized.issues)
+
+
+def test_unsupported_evidence_type_is_reported() -> None:
+    normalized = normalize_record(make_record(evidence_type="transcript"))
+
+    assert not normalized.is_valid
+    assert any(issue.code == IssueCode.INVALID_EVIDENCE_TYPE for issue in normalized.issues)
