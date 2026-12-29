@@ -162,8 +162,13 @@ def recover_interrupted_run(
     run: ResearchRun, *, now: datetime | None = None
 ) -> ResearchRun:
     """Move a process-interrupted running run to a deterministic recoverable state."""
-    if ResearchRunStatus(run.status) != ResearchRunStatus.RUNNING:
-        raise InvalidResearchRunTransition("Only running research runs can be recovered.")
+    if ResearchRunStatus(run.status) not in {
+        ResearchRunStatus.RUNNING,
+        ResearchRunStatus.PARTIAL,
+    }:
+        raise InvalidResearchRunTransition(
+            "Only running or partial research runs can be recovered."
+        )
 
     timestamp = now or _utc_now()
     metadata = dict(run.recovery_metadata or {})
