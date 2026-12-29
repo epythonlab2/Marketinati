@@ -14,6 +14,19 @@ def test_configured_database_is_initialized_and_disposed(
 ) -> None:
     create_engine = Mock(return_value=object())
     monkeypatch.setattr("backend.app.main.get_engine", create_engine)
+
+    class SessionTransaction:
+        async def __aenter__(self):
+            return object()
+
+        async def __aexit__(self, *_):
+            return None
+
+    session_factory = SimpleNamespace(begin=lambda: SessionTransaction())
+    monkeypatch.setattr("backend.app.main.get_session_factory", lambda: session_factory)
+    recover = AsyncMock(return_value=2)
+    monkeypatch.setattr("backend.app.main.recover_interrupted_research_runs", recover)
+
     dispose = AsyncMock()
     monkeypatch.setattr("backend.app.main.dispose_database_engine", dispose)
     monkeypatch.setattr(
@@ -26,6 +39,7 @@ def test_configured_database_is_initialized_and_disposed(
 
     dispose.assert_awaited_once()
     create_engine.assert_called_once()
+    recover.assert_awaited_once()
 
 
 def test_missing_database_does_not_prevent_process_startup(monkeypatch) -> None:
