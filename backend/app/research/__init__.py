@@ -1,5 +1,6 @@
 """Research execution, persistence, and normalization helpers."""
 
+from backend.app.research.evidence_repository import persist_normalized_evidence
 from backend.app.research.normalization import (
     IssueCode,
     NormalizationIssue,
@@ -26,6 +27,7 @@ __all__ = [
     "ResearchRunStatus",
     "expire_timed_out_run",
     "normalize_record",
+    "persist_normalized_evidence",
     "recover_interrupted_run",
     "request_run_cancellation",
     "retry_research_run",
