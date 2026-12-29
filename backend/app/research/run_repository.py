@@ -109,7 +109,11 @@ async def recover_interrupted_research_runs(
     timestamp = now or datetime.now(UTC)
     result = await session.scalars(
         select(ResearchRun)
-        .where(ResearchRun.status == ResearchRunStatus.RUNNING.value)
+        .where(
+            ResearchRun.status.in_(
+                [ResearchRunStatus.RUNNING.value, ResearchRunStatus.PARTIAL.value]
+            )
+        )
         .with_for_update(skip_locked=True)
     )
     runs = list(result.all())
