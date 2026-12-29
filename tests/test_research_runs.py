@@ -144,3 +144,30 @@ def test_recovery_does_not_requeue_a_run_past_its_deadline() -> None:
     recover_interrupted_run(run, now=now)
     assert run.status == "failed"
     assert run.stage == "timed_out"
+
+
+def test_partial_run_can_resume_and_complete() -> None:
+    now = datetime(2026, 12, 29, 7, 0, tzinfo=UTC)
+    run = make_run(status="running")
+    transition_research_run(
+        run,
+        ResearchRunStatus.PARTIAL,
+        now=now,
+        stage="source_collection",
+        progress={"completed": 2, "total": 4},
+    )
+    assert run.status == "partial"
+    assert run.progress == {"completed": 2, "total": 4}
+
+    transition_research_run(
+        run,
+        ResearchRunStatus.RUNNING,
+        now=now + timedelta(minutes=1),
+        stage="analysis",
+    )
+    transition_research_run(
+        run,
+        ResearchRunStatus.COMPLETED,
+        now=now + timedelta(minutes=2),
+    )
+    assert run.status == "completed"
