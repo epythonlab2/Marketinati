@@ -51,9 +51,7 @@ async def create_or_get_active_research_run(
             raise ValueError("idempotency_key must not exceed 128 characters.")
 
     timestamp = now or datetime.now(UTC)
-    await session.execute(
-        select(func.pg_advisory_xact_lock(func.hashtext(str(project_id))))
-    )
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtext(str(project_id)))))
 
     active_statuses = [
         ResearchRunStatus.QUEUED.value,

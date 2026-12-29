@@ -99,9 +99,7 @@ def transition_research_run(
     return run
 
 
-def request_run_cancellation(
-    run: ResearchRun, *, now: datetime | None = None
-) -> ResearchRun:
+def request_run_cancellation(run: ResearchRun, *, now: datetime | None = None) -> ResearchRun:
     """Cancel queued work immediately or persist a request for a running worker."""
     status = ResearchRunStatus(run.status)
     if status == ResearchRunStatus.QUEUED:
@@ -115,9 +113,7 @@ def request_run_cancellation(
     return run
 
 
-def retry_research_run(
-    run: ResearchRun, *, now: datetime | None = None
-) -> ResearchRun:
+def retry_research_run(run: ResearchRun, *, now: datetime | None = None) -> ResearchRun:
     """Requeue a failed run if its configured retry budget is not exhausted."""
     if ResearchRunStatus(run.status) != ResearchRunStatus.FAILED:
         raise InvalidResearchRunTransition("Only failed research runs can be retried.")
@@ -141,9 +137,7 @@ def retry_research_run(
     return run
 
 
-def expire_timed_out_run(
-    run: ResearchRun, *, now: datetime | None = None
-) -> bool:
+def expire_timed_out_run(run: ResearchRun, *, now: datetime | None = None) -> bool:
     """Fail an active run whose persisted deadline has elapsed."""
     timestamp = now or _utc_now()
     if ResearchRunStatus(run.status) not in _ACTIVE_STATUSES:
@@ -158,9 +152,7 @@ def expire_timed_out_run(
     return True
 
 
-def recover_interrupted_run(
-    run: ResearchRun, *, now: datetime | None = None
-) -> ResearchRun:
+def recover_interrupted_run(run: ResearchRun, *, now: datetime | None = None) -> ResearchRun:
     """Move a process-interrupted running run to a deterministic recoverable state."""
     if ResearchRunStatus(run.status) not in {
         ResearchRunStatus.RUNNING,

@@ -68,12 +68,8 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Remove the research-run recovery fields and constraints."""
     op.drop_index("uq_research_runs_active_idempotency", table_name="research_runs")
-    op.drop_constraint(
-        "ck_research_runs_max_retries_nonnegative", "research_runs", type_="check"
-    )
-    op.drop_constraint(
-        "ck_research_runs_retry_count_nonnegative", "research_runs", type_="check"
-    )
+    op.drop_constraint("ck_research_runs_max_retries_nonnegative", "research_runs", type_="check")
+    op.drop_constraint("ck_research_runs_retry_count_nonnegative", "research_runs", type_="check")
     for column in (
         "failure_reason",
         "cancel_requested_at",

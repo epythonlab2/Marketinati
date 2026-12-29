@@ -69,9 +69,7 @@ def test_failure_requires_a_reason_and_retry_budget_is_enforced() -> None:
     with pytest.raises(ValueError, match="failure reason is required"):
         transition_research_run(run, ResearchRunStatus.FAILED)
 
-    transition_research_run(
-        run, ResearchRunStatus.FAILED, failure_reason="Source request failed."
-    )
+    transition_research_run(run, ResearchRunStatus.FAILED, failure_reason="Source request failed.")
     retry_research_run(run, now=datetime(2026, 12, 29, 7, 5, tzinfo=UTC))
     assert run.status == "queued"
     assert run.retry_count == 1

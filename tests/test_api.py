@@ -90,9 +90,7 @@ def test_readiness_returns_success_when_database_is_available(monkeypatch) -> No
 
 def test_readiness_hides_database_connection_details(monkeypatch) -> None:
     def unavailable_engine():
-        raise RuntimeError(
-            "postgresql+asyncpg://user:secret@private-host/internal"
-        )
+        raise RuntimeError("postgresql+asyncpg://user:secret@private-host/internal")
 
     monkeypatch.setattr(health, "get_engine", unavailable_engine)
 
