@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 from datetime import date, datetime
 from math import isfinite
 from typing import Any
+from urllib.parse import urlparse
 from uuid import UUID
 
 from sqlalchemy import select
@@ -86,16 +88,30 @@ def _validate_record(record: NormalizedResearchRecord) -> None:
         or any(character not in "0123456789abcdef" for character in record.content_hash)
     ):
         raise ValueError("content_hash must be a lowercase SHA-256 hex digest.")
+    expected_hash = hashlib.sha256(record.normalized_content.encode("utf-8")).hexdigest()
+    if record.content_hash != expected_hash:
+        raise ValueError("content_hash does not match normalized_content.")
     if not isinstance(record.captured_at, datetime):
         raise ValueError("captured_at must be a timezone-aware datetime.")
     if record.captured_at.tzinfo is None or record.captured_at.utcoffset() is None:
         raise ValueError("captured_at must be a timezone-aware datetime.")
     if not isinstance(record.canonical_url, str) or not record.canonical_url:
         raise ValueError("canonical_url is required.")
+    parsed_url = urlparse(record.canonical_url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+        raise ValueError("canonical_url must be a valid HTTP or HTTPS URL.")
     if record.evidence_type not in {"quote", "statistic", "observation", "dataset_row", "other"}:
         raise ValueError("evidence_type is not supported by the evidence model.")
     if record.locator is not None and not isinstance(record.locator, str):
         raise ValueError("locator must be a string when provided.")
+    if record.publisher is not None and not isinstance(record.publisher, str):
+        raise ValueError("publisher must be a string when provided.")
+    if not isinstance(record.extraction_metadata, Mapping) or not record.extraction_metadata:
+        raise ValueError("extraction_metadata must be a non-empty mapping.")
+    if not isinstance(record.source_metadata, Mapping):
+        raise ValueError("source_metadata must be a mapping.")
+    if not isinstance(record.geography, Mapping):
+        raise ValueError("geography must be a mapping.")
     if record.published_at is not None and not isinstance(record.published_at, (date, datetime)):
         raise ValueError("published_at must be a date or datetime.")
     if isinstance(record.published_at, datetime) and (
