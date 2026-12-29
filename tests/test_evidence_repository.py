@@ -129,10 +129,6 @@ def test_timezone_aware_publication_datetime_maps_to_timestamp() -> None:
     assert record.published_at == datetime(2026, 12, 20, 7, 0, tzinfo=UTC)
 
 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/main
 def test_timezone_aware_publication_datetime_is_persisted_as_utc() -> None:
     result = Mock()
     result.scalar_one_or_none.return_value = Mock()
