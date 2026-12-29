@@ -20,6 +20,9 @@ class IssueCode(StrEnum):
     """Machine-readable normalization and validation issue categories."""
 
     MISSING_CONTENT = "missing_content"
+    INVALID_CONTENT = "invalid_content"
+    INVALID_EVIDENCE_TYPE = "invalid_evidence_type"
+    INVALID_SOURCE_METADATA = "invalid_source_metadata"
     MISSING_RESEARCH_RUN_ID = "missing_research_run_id"
     MISSING_SOURCE_ID = "missing_source_id"
     INVALID_SOURCE_URL = "invalid_source_url"
@@ -88,6 +91,9 @@ class NormalizedResearchRecord:
 
         blocking = {
             IssueCode.MISSING_CONTENT,
+            IssueCode.INVALID_CONTENT,
+            IssueCode.INVALID_EVIDENCE_TYPE,
+            IssueCode.INVALID_SOURCE_METADATA,
             IssueCode.MISSING_RESEARCH_RUN_ID,
             IssueCode.MISSING_SOURCE_ID,
             IssueCode.INVALID_SOURCE_URL,
@@ -186,7 +192,14 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
 
     issues: list[NormalizationIssue] = []
 
-    if raw.content is None or not raw.content.strip():
+    if not isinstance(raw.content, str):
+        normalized_content = None
+        content_hash = None
+        code = IssueCode.MISSING_CONTENT if raw.content is None else IssueCode.INVALID_CONTENT
+        issues.append(
+            NormalizationIssue(code, "content", "Source content must be a non-empty string.", raw.content)
+        )
+    elif not raw.content.strip():
         normalized_content = None
         content_hash = None
         issues.append(
@@ -200,6 +213,16 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
     else:
         normalized_content = _normalize_text(raw.content)
         content_hash = hashlib.sha256(normalized_content.encode("utf-8")).hexdigest()
+
+    if raw.evidence_type not in {"quote", "statistic", "observation", "dataset_row", "other"}:
+        issues.append(
+            NormalizationIssue(
+                IssueCode.INVALID_EVIDENCE_TYPE,
+                "evidence_type",
+                "Evidence type is not supported by the evidence model.",
+                raw.evidence_type,
+            )
+        )
 
     if raw.research_run_id is None:
         issues.append(
@@ -283,6 +306,16 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
             )
         )
 
+    if not isinstance(raw.source_metadata, Mapping):
+        issues.append(
+            NormalizationIssue(
+                IssueCode.INVALID_SOURCE_METADATA,
+                "source_metadata",
+                "Source metadata must be a mapping.",
+                raw.source_metadata,
+            )
+        )
+
     geography, geography_valid = _normalize_geography(raw.geography)
     if not geography_valid:
         issues.append(
@@ -310,6 +343,10 @@ def normalize_record(raw: RawSourceRecord) -> NormalizedResearchRecord:
         published_at=published_at,
         geography=geography,
         extraction_metadata=extraction_metadata,
-        source_metadata=dict(raw.source_metadata),
+        source_metadata=(
+            dict(raw.source_metadata)
+            if isinstance(raw.source_metadata, Mapping)
+            else {}
+        ),
         issues=tuple(issues),
     )
