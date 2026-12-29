@@ -1,6 +1,8 @@
 """Research execution, persistence, and normalization helpers."""
 
 from backend.app.research.evidence_repository import persist_normalized_evidence
+from backend.app.research.project_repository import create_project, get_project, list_projects
+from backend.app.research.source_repository import create_source, get_source, list_sources
 from backend.app.research.normalization import (
     IssueCode,
     NormalizationIssue,
@@ -25,7 +27,13 @@ __all__ = [
     "NormalizedResearchRecord",
     "RawSourceRecord",
     "ResearchRunStatus",
+    "create_project",
+    "create_source",
     "expire_timed_out_run",
+    "get_project",
+    "get_source",
+    "list_projects",
+    "list_sources",
     "normalize_record",
     "persist_normalized_evidence",
     "recover_interrupted_run",
