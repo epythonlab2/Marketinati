@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -12,10 +12,8 @@ from backend.app.main import app
 def test_configured_database_is_initialized_and_disposed(
     monkeypatch,
 ) -> None:
-    create_engine = monkeypatch.setattr(
-        "backend.app.main.get_engine",
-        lambda: object(),
-    )
+    create_engine = Mock(return_value=object())
+    monkeypatch.setattr("backend.app.main.get_engine", create_engine)
     dispose = AsyncMock()
     monkeypatch.setattr("backend.app.main.dispose_database_engine", dispose)
     monkeypatch.setattr(
@@ -27,11 +25,11 @@ def test_configured_database_is_initialized_and_disposed(
         pass
 
     dispose.assert_awaited_once()
-    assert create_engine is None
+    create_engine.assert_called_once()
 
 
 def test_missing_database_does_not_prevent_process_startup(monkeypatch) -> None:
-    create_engine = AsyncMock()
+    create_engine = Mock()
     dispose = AsyncMock()
     monkeypatch.setattr("backend.app.main.get_engine", create_engine)
     monkeypatch.setattr("backend.app.main.dispose_database_engine", dispose)
@@ -44,7 +42,7 @@ def test_missing_database_does_not_prevent_process_startup(monkeypatch) -> None:
         response = client.get("/health")
 
     assert response.status_code == 200
-    create_engine.assert_not_awaited()
+    create_engine.assert_not_called()
     dispose.assert_awaited_once()
 
 
