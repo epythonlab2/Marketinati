@@ -16,7 +16,9 @@ from backend.app.research.source_repository import (
 
 
 def test_create_source_trims_values_flushes_and_leaves_transaction_open() -> None:
-    session = SimpleNamespace(add=Mock(), flush=AsyncMock())
+    session = SimpleNamespace(
+        add=Mock(), flush=AsyncMock(), commit=Mock(), rollback=Mock()
+    )
     project_id = uuid4()
 
     async def exercise() -> None:
