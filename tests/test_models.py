@@ -113,9 +113,9 @@ def test_no_account_or_user_tables_are_introduced() -> None:
 
 def test_model_defaults_are_python_serialization_safe() -> None:
     assert Project.__table__.c.id.type.python_type.__name__ == "UUID"
-    assert Project.__table__.c.settings.default.arg is dict
-    assert Competitor.__table__.c.strengths.default.arg is list
-    assert Report.__table__.c.content.default.arg is dict
+    assert Project.__table__.c.settings.default.arg.__name__ == "dict"
+    assert Competitor.__table__.c.strengths.default.arg.__name__ == "list"
+    assert Report.__table__.c.content.default.arg.__name__ == "dict"
 
 
 def test_research_runs_record_provider_and_model_provenance() -> None:
@@ -125,4 +125,4 @@ def test_research_runs_record_provider_and_model_provenance() -> None:
     assert columns["ai_model"].nullable is True
     assert columns["ai_model_version"].nullable is True
     assert columns["ai_settings"].nullable is False
-    assert columns["ai_settings"].default.arg is dict
+    assert columns["ai_settings"].default.arg.__name__ == "dict"
