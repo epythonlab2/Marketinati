@@ -7,13 +7,13 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Column,
     DateTime,
     ForeignKey,
     Index,
     Integer,
-    JSON,
     String,
     Table,
     Text,
@@ -66,9 +66,7 @@ class Project(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     research_runs: Mapped[list[ResearchRun]] = relationship(
         back_populates="project", passive_deletes="all", order_by="ResearchRun.created_at"
     )
-    sources: Mapped[list[Source]] = relationship(
-        back_populates="project", passive_deletes="all"
-    )
+    sources: Mapped[list[Source]] = relationship(back_populates="project", passive_deletes="all")
     competitors: Mapped[list[Competitor]] = relationship(
         back_populates="project", passive_deletes="all"
     )
@@ -188,9 +186,7 @@ class Evidence(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     source_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("sources.id", ondelete="RESTRICT"), nullable=False
     )
-    evidence_type: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="observation"
-    )
+    evidence_type: Mapped[str] = mapped_column(String(20), nullable=False, default="observation")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     locator: Mapped[str | None] = mapped_column(Text)
@@ -237,9 +233,7 @@ class Finding(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     claim: Mapped[str] = mapped_column(Text, nullable=False)
     classification: Mapped[str] = mapped_column(String(20), nullable=False)
     confidence: Mapped[str | None] = mapped_column(String(10))
-    support_status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="unsupported"
-    )
+    support_status: Mapped[str] = mapped_column(String(20), nullable=False, default="unsupported")
     limitations: Mapped[str | None] = mapped_column(Text)
     metadata_json: Mapped[dict[str, Any]] = mapped_column(
         JSON_DOCUMENT, nullable=False, default=dict
