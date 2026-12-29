@@ -2,6 +2,7 @@
 
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
+    expire_timed_out_run,
     ResearchRunStatus,
     recover_interrupted_run,
     request_run_cancellation,
@@ -11,6 +12,7 @@ from backend.app.research.run_lifecycle import (
 
 __all__ = [
     "InvalidResearchRunTransition",
+    "expire_timed_out_run",
     "ResearchRunStatus",
     "recover_interrupted_run",
     "request_run_cancellation",
