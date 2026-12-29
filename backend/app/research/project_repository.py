@@ -17,7 +17,11 @@ MAX_PAGE_SIZE = 100
 
 
 def _validate_pagination(limit: int, offset: int) -> None:
-    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_PAGE_SIZE:
+    if (
+        isinstance(limit, bool)
+        or not isinstance(limit, int)
+        or not 1 <= limit <= MAX_PAGE_SIZE
+    ):
         raise ValueError(f"limit must be between 1 and {MAX_PAGE_SIZE}.")
     if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
         raise ValueError("offset must be a non-negative integer.")
@@ -87,7 +91,9 @@ async def list_projects(
 ) -> list[Project]:
     """Return a stable page ordered by most recently updated project first."""
     _validate_pagination(limit, offset)
-    if status is not None and (not isinstance(status, str) or status not in PROJECT_STATUSES):
+    if status is not None and (
+        not isinstance(status, str) or status not in PROJECT_STATUSES
+    ):
         raise ValueError("Project status must be 'active' or 'archived'.")
 
     statement = select(Project)
