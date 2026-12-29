@@ -2,8 +2,8 @@
 
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
@@ -184,18 +184,14 @@ def upgrade() -> None:
             "evidence_type IN ('quote', 'statistic', 'observation', 'dataset_row', 'other')",
             name="ck_evidence_type",
         ),
-        sa.ForeignKeyConstraint(
-            ["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"
-        ),
+        sa.ForeignKeyConstraint(["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"),
         sa.ForeignKeyConstraint(["source_id"], ["sources.id"], ondelete="RESTRICT"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint(
             "research_run_id", "source_id", "content_hash", name="uq_evidence_run_source_hash"
         ),
     )
-    op.create_index(
-        "ix_evidence_run_captured", "evidence", ["research_run_id", "captured_at"]
-    )
+    op.create_index("ix_evidence_run_captured", "evidence", ["research_run_id", "captured_at"])
     op.create_index("ix_evidence_source_captured", "evidence", ["source_id", "captured_at"])
 
     op.create_table(
@@ -237,9 +233,7 @@ def upgrade() -> None:
             "support_status IN ('supported', 'partial', 'unsupported')",
             name="ck_findings_support_status",
         ),
-        sa.ForeignKeyConstraint(
-            ["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"
-        ),
+        sa.ForeignKeyConstraint(["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
@@ -291,9 +285,7 @@ def upgrade() -> None:
             "status IN ('active', 'inactive', 'unknown')", name="ck_competitors_status"
         ),
         sa.ForeignKeyConstraint(["project_id"], ["projects.id"], ondelete="RESTRICT"),
-        sa.ForeignKeyConstraint(
-            ["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"
-        ),
+        sa.ForeignKeyConstraint(["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_competitors_project_name", "competitors", ["project_id", "name"])
@@ -322,9 +314,7 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("status IN ('draft', 'ready', 'failed')", name="ck_reports_status"),
         sa.CheckConstraint("format IN ('json', 'markdown')", name="ck_reports_format"),
-        sa.ForeignKeyConstraint(
-            ["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"
-        ),
+        sa.ForeignKeyConstraint(["research_run_id"], ["research_runs.id"], ondelete="RESTRICT"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_reports_run_created", "reports", ["research_run_id", "created_at"])
