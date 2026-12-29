@@ -20,6 +20,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -84,7 +85,18 @@ class ResearchRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("run_number > 0", name="ck_research_runs_run_number_positive"),
         UniqueConstraint("project_id", "run_number", name="uq_research_runs_project_number"),
         Index("ix_research_runs_project_created", "project_id", "created_at"),
+        CheckConstraint("retry_count >= 0", name="ck_research_runs_retry_count_nonnegative"),
+        CheckConstraint("max_retries >= 0", name="ck_research_runs_max_retries_nonnegative"),
         Index("ix_research_runs_status_created", "status", "created_at"),
+        Index(
+            "uq_research_runs_active_idempotency",
+            "project_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text(
+                "idempotency_key IS NOT NULL AND status IN ('queued', 'running', 'partial')"
+            ),
+        ),
     )
 
     project_id: Mapped[UUID] = mapped_column(
@@ -92,7 +104,16 @@ class ResearchRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     run_number: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="queued")
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
     query: Mapped[str] = mapped_column(Text, nullable=False)
+    stage: Mapped[str | None] = mapped_column(String(80))
+    progress: Mapped[dict[str, Any]] = mapped_column(JSON_DOCUMENT, nullable=False, default=dict)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_retries: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    timeout_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failure_reason: Mapped[str | None] = mapped_column(Text)
     geography: Mapped[str | None] = mapped_column(String(240))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

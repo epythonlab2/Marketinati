@@ -126,3 +126,35 @@ def test_research_runs_record_provider_and_model_provenance() -> None:
     assert columns["ai_model_version"].nullable is True
     assert columns["ai_settings"].nullable is False
     assert columns["ai_settings"].default.arg.__name__ == "dict"
+
+
+def test_research_runs_have_durable_recovery_metadata() -> None:
+    columns = ResearchRun.__table__.columns
+    for name in (
+        "idempotency_key",
+        "stage",
+        "progress",
+        "retry_count",
+        "max_retries",
+        "timeout_at",
+        "last_retry_at",
+        "cancel_requested_at",
+        "failure_reason",
+    ):
+        assert name in columns
+
+    assert columns["progress"].nullable is False
+    assert columns["progress"].default.arg.__name__ == "dict"
+    assert columns["retry_count"].default.arg == 0
+    assert columns["max_retries"].default.arg == 3
+
+    idempotency_index = next(
+        index
+        for index in ResearchRun.__table__.indexes
+        if index.name == "uq_research_runs_active_idempotency"
+    )
+    assert idempotency_index.unique is True
+    predicate = str(idempotency_index.dialect_options["postgresql"]["where"])
+    assert "queued" in predicate
+    assert "running" in predicate
+    assert "partial" in predicate
