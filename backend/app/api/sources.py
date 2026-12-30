@@ -54,7 +54,11 @@ async def create_source_endpoint(
             "User-provided material must use the dedicated evidence import endpoints.",
         )
     if not metadata.canonical_location:
-        raise AppError(422, "missing_source_location", "A canonical HTTP(S) source location is required.")
+        raise AppError(
+            422,
+            "missing_source_location",
+            "A canonical HTTP(S) source location is required.",
+        )
     try:
         async with session.begin():
             if await get_project(session, project_id) is None:
