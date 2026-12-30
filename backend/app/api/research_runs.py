@@ -29,6 +29,7 @@ router = APIRouter()
     "/projects/{project_id}/research-runs",
     response_model=ResearchRunResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={status.HTTP_200_OK: {"model": ResearchRunResponse}},
 )
 async def create_research_run_endpoint(
     project_id: UUID,
