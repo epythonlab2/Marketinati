@@ -20,6 +20,11 @@ from backend.app.research.normalization import (
 )
 from backend.app.research.project_repository import create_project, get_project, list_projects
 from backend.app.research.report_repository import create_report, get_report, list_reports
+from backend.app.research.run_repository import (
+    create_or_get_active_research_run,
+    get_active_research_run,
+    get_research_run,
+)
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -40,13 +45,16 @@ __all__ = [
     "ResearchRunStatus",
     "create_competitor",
     "create_finding",
+    "create_or_get_active_research_run",
     "create_project",
     "create_report",
     "create_source",
     "expire_timed_out_run",
     "get_competitor",
     "get_finding",
+    "get_active_research_run",
     "get_project",
+    "get_research_run",
     "get_report",
     "get_source",
     "list_competitors",
