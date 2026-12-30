@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.models import ResearchRun
+from backend.app.schemas.reproducibility import ReproducibilitySnapshot
 from backend.app.research.run_lifecycle import (
     ResearchRunStatus,
     recover_interrupted_run,
@@ -91,6 +92,18 @@ async def create_or_get_active_research_run(
         ai_model_version=ai_model_version,
         ai_settings=dict(ai_settings or {}),
         recovery_metadata={},
+        reproducibility_snapshot=ReproducibilitySnapshot(
+            schema_version=1,
+            status="captured",
+            captured_at=timestamp,
+            workflow_version="1",
+            query=query.strip(),
+            geography=geography,
+            ai_provider=ai_provider,
+            ai_model=ai_model,
+            ai_model_version=ai_model_version,
+            ai_settings=dict(ai_settings or {}),
+        ).model_dump(mode="json"),
     )
     session.add(run)
     await session.flush()
