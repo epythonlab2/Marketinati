@@ -57,7 +57,8 @@ def test_create_research_run_allocates_metadata_and_run_number() -> None:
 
 
 def test_existing_active_idempotency_key_returns_same_run() -> None:
-    existing = SimpleNamespace(id=uuid4(), status="running")
+    original_snapshot = {"schema_version": 1, "status": "captured", "workflow_version": "1"}
+    existing = SimpleNamespace(id=uuid4(), status="running", reproducibility_snapshot=original_snapshot)
     session = SimpleNamespace(
         execute=AsyncMock(),
         scalar=AsyncMock(return_value=existing),
@@ -75,6 +76,7 @@ def test_existing_active_idempotency_key_returns_same_run() -> None:
 
         assert run is existing
         assert created is False
+        assert run.reproducibility_snapshot is original_snapshot
         session.add.assert_not_called()
         session.flush.assert_not_awaited()
         session.scalar.assert_awaited_once()
