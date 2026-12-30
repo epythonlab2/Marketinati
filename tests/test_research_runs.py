@@ -29,6 +29,7 @@ def make_run(**overrides: object) -> ResearchRun:
         "max_retries": 2,
         "recovery_metadata": {},
         "ai_settings": {},
+        "reproducibility_snapshot": {"schema_version": 0, "status": "legacy_unknown"},
     }
     values.update(overrides)
     return ResearchRun(**values)
