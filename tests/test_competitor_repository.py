@@ -106,7 +106,9 @@ def test_get_competitor_and_list_competitors() -> None:
     competitor = Mock(spec=Competitor)
     scalars = Mock()
     scalars.all.return_value = [competitor]
-    session = SimpleNamespace(get=AsyncMock(return_value=competitor), scalars=AsyncMock(return_value=scalars))
+    session = SimpleNamespace(
+        get=AsyncMock(return_value=competitor), scalars=AsyncMock(return_value=scalars)
+    )
     competitor_id, project_id, run_id = uuid4(), uuid4(), uuid4()
 
     async def exercise() -> None:
