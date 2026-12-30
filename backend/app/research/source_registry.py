@@ -9,7 +9,13 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Self
 
-from pydantic import (\n    BaseModel,\n    ConfigDict,\n    Field,\n    field_validator,\n    model_validator,\n)
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 SUPPORTED_SOURCE_CATEGORIES = {
