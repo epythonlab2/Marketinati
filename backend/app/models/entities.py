@@ -125,6 +125,11 @@ class ResearchRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     recovery_metadata: Mapped[dict[str, Any]] = mapped_column(
         JSON_DOCUMENT, nullable=False, default=dict
     )
+    reproducibility_snapshot: Mapped[dict[str, Any]] = mapped_column(
+        JSON_DOCUMENT,
+        nullable=False,
+        default=lambda: {"schema_version": 0, "status": "legacy_unknown"},
+    )
 
     project: Mapped[Project] = relationship(back_populates="research_runs")
     evidence_items: Mapped[list[Evidence]] = relationship(

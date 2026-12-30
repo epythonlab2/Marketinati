@@ -8,10 +8,10 @@ def test_alembic_has_one_initial_head() -> None:
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["0002_research_run_recovery"]
-    revision = script.get_revision("0002_research_run_recovery")
+    assert script.get_heads() == ["0004_research_run_reproducibility"]
+    revision = script.get_revision("0004_research_run_reproducibility")
     assert revision is not None
-    assert revision.down_revision == "0001_core_schema"
+    assert revision.down_revision == "0003_user_provided_evidence"
 
 
 def test_initial_migration_covers_all_core_tables() -> None:
@@ -33,6 +33,18 @@ def test_initial_migration_covers_all_core_tables() -> None:
         "reports",
     ):
         assert f'"{table_name}"' in migration_source
+
+
+def test_reproducibility_migration_adds_legacy_safe_snapshot() -> None:
+    config = Config("alembic.ini")
+    script = ScriptDirectory.from_config(config)
+    revision = script.get_revision("0004_research_run_reproducibility")
+
+    assert revision is not None
+    assert revision.down_revision == "0003_user_provided_evidence"
+    migration_source = Path(revision.path).read_text(encoding="utf-8")
+    assert '"reproducibility_snapshot"' in migration_source
+    assert "legacy_unknown" in migration_source
 
 
 def test_migration_environment_uses_application_metadata_and_settings() -> None:

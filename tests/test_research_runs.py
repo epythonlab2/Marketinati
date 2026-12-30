@@ -29,6 +29,7 @@ def make_run(**overrides: object) -> ResearchRun:
         "max_retries": 2,
         "recovery_metadata": {},
         "ai_settings": {},
+        "reproducibility_snapshot": {"schema_version": 0, "status": "legacy_unknown"},
     }
     values.update(overrides)
     return ResearchRun(**values)
@@ -186,3 +187,23 @@ def test_restart_recovery_also_requeues_interrupted_partial_runs() -> None:
     assert run.retry_count == 1
     assert run.progress == {"completed": 2, "total": 4}
     assert run.recovery_metadata["recovery_count"] == 1
+
+
+
+def test_retry_preserves_original_reproducibility_snapshot() -> None:
+    snapshot = {
+        "schema_version": 1,
+        "status": "captured",
+        "workflow_version": "1",
+        "query": "Original research question",
+    }
+    run = make_run(
+        status="failed",
+        retry_count=0,
+        max_retries=1,
+        reproducibility_snapshot=snapshot,
+    )
+
+    retry_research_run(run, now=datetime(2026, 12, 29, 7, 5, tzinfo=UTC))
+
+    assert run.reproducibility_snapshot is snapshot
