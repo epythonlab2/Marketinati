@@ -10,6 +10,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from backend.app.models import Evidence, Finding
 
@@ -124,7 +125,12 @@ async def create_finding(
 async def get_finding(session: AsyncSession, finding_id: UUID) -> Finding | None:
     """Return one finding by UUID, or None when it does not exist."""
     _validate_uuid(finding_id, "finding_id")
-    return await session.get(Finding, finding_id)
+    result = await session.scalar(
+        select(Finding)
+        .options(selectinload(Finding.evidence_items))
+        .where(Finding.id == finding_id)
+    )
+    return result
 
 
 async def list_findings(
@@ -148,7 +154,11 @@ async def list_findings(
     ):
         raise ValueError("support_status is not supported by the finding model.")
 
-    statement = select(Finding).where(Finding.research_run_id == research_run_id)
+    statement = (
+        select(Finding)
+        .options(selectinload(Finding.evidence_items))
+        .where(Finding.research_run_id == research_run_id)
+    )
     if classification is not None:
         statement = statement.where(Finding.classification == classification)
     if support_status is not None:

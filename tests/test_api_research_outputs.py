@@ -1,6 +1,8 @@
 """OpenAPI contract tests for research output API routes."""
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from uuid import uuid4
 
 from backend.app.main import app
 
@@ -21,16 +23,14 @@ def test_research_output_routes_are_documented():
 
 def test_finding_response_includes_evidence_ids():
     from backend.app.api.research_outputs import _finding_response
-    from uuid import uuid4
-
     evidence_id = uuid4()
-    now = __import__("datetime").datetime.now(__import__("datetime").UTC)
+    now = datetime.now(UTC)
     record = SimpleNamespace(
         id=uuid4(),
         research_run_id=uuid4(),
         title="Customer problem",
         claim="Customers report delayed delivery.",
-        classification="observation" if False else "fact",
+        classification="fact",
         confidence="medium",
         support_status="supported",
         limitations=None,
