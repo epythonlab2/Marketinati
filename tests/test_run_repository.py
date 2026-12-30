@@ -46,7 +46,7 @@ def test_create_research_run_allocates_metadata_and_run_number() -> None:
         snapshot = run.reproducibility_snapshot
         assert snapshot["schema_version"] == 1
         assert snapshot["status"] == "captured"
-        assert snapshot["captured_at"] == now.isoformat()
+        assert datetime.fromisoformat(snapshot["captured_at"].replace("Z", "+00:00")) == now
         assert snapshot["workflow_version"] == "1"
         assert snapshot["query"] == "Assess local demand"
         assert snapshot["ai_provider"] == "ollama"
