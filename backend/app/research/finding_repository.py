@@ -103,7 +103,7 @@ async def create_finding(
         )
         evidence_items = list(result.all())
         if len(evidence_items) != len(ids):
-            raise ValueError("Every evidence_id must belong to the specified research run.")
+            raise ValueError("Every evidence_id must belong to the same research run.")
 
     finding = Finding(
         research_run_id=research_run_id,
