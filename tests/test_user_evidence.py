@@ -1,10 +1,9 @@
 """Focused tests for safe user-provided evidence import contracts."""
 
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
-
-import asyncio
 
 import pytest
 
@@ -35,11 +34,11 @@ def test_csv_parser_preserves_rows_and_treats_formula_as_text():
 @pytest.mark.parametrize(
     ("payload", "filename", "message"),
     [
-        (b"content\\n", "empty.csv", "at least one data row"),
-        (b"title\\nOnly title\\n", "missing.csv", "content column"),
-        (b"content,extra\\nvalue,one,two\\n", "malformed.csv", "more values"),
-        (b"content\\nvalue\\n", "notes.txt", ".csv"),
-        (b"content\\n\\xff\\n", "encoding.csv", "UTF-8"),
+        (b"content\n", "empty.csv", "at least one data row"),
+        (b"title\nOnly title\n", "missing.csv", "content column"),
+        (b"content,extra\nvalue,one,two\n", "malformed.csv", "more values"),
+        (b"content\nvalue\n", "notes.txt", ".csv"),
+        (b"content\n\xff\n", "encoding.csv", "UTF-8"),
     ],
 )
 def test_csv_parser_rejects_invalid_input(payload, filename, message):
@@ -119,7 +118,7 @@ def test_csv_import_keeps_identical_rows_as_distinct_evidence():
             project_id=uuid4(),
             research_run_id=uuid4(),
             filename="interviews.csv",
-            payload=b"content\\nSame customer observation\\nSame customer observation\\n",
+            payload=b"content\nSame customer observation\nSame customer observation\n",
         )
         assert len(records) == 2
         assert records[0].content_hash != records[1].content_hash
@@ -145,7 +144,7 @@ def test_invalid_csv_is_rejected_before_database_writes():
                 project_id=uuid4(),
                 research_run_id=uuid4(),
                 filename="invalid.csv",
-                payload=b"title\\nNo content column\\n",
+                payload=b"title\nNo content column\n",
             )
         session.get.assert_not_awaited()
         session.add.assert_not_called()
