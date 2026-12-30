@@ -77,11 +77,11 @@ async def create_finding(
         raise ValueError("title must be a non-empty string of at most 240 characters.")
     if not isinstance(claim, str) or not claim.strip():
         raise ValueError("claim must be a non-empty string.")
-    if classification not in FINDING_CLASSIFICATIONS:
+    if not isinstance(classification, str) or classification not in FINDING_CLASSIFICATIONS:
         raise ValueError("classification is not supported by the finding model.")
-    if confidence is not None and confidence not in FINDING_CONFIDENCE_LEVELS:
+    if confidence is not None and (not isinstance(confidence, str) or confidence not in FINDING_CONFIDENCE_LEVELS):
         raise ValueError("confidence must be low, medium, or high.")
-    if support_status not in FINDING_SUPPORT_STATUSES:
+    if not isinstance(support_status, str) or support_status not in FINDING_SUPPORT_STATUSES:
         raise ValueError("support_status is not supported by the finding model.")
     if limitations is not None and not isinstance(limitations, str):
         raise ValueError("limitations must be a string when provided.")
@@ -139,9 +139,9 @@ async def list_findings(
     """Return a stable, bounded page of findings for one research run."""
     _validate_uuid(research_run_id, "research_run_id")
     _validate_pagination(limit, offset)
-    if classification is not None and classification not in FINDING_CLASSIFICATIONS:
+    if classification is not None and (not isinstance(classification, str) or classification not in FINDING_CLASSIFICATIONS):
         raise ValueError("classification is not supported by the finding model.")
-    if support_status is not None and support_status not in FINDING_SUPPORT_STATUSES:
+    if support_status is not None and (not isinstance(support_status, str) or support_status not in FINDING_SUPPORT_STATUSES):
         raise ValueError("support_status is not supported by the finding model.")
 
     statement = select(Finding).where(Finding.research_run_id == research_run_id)
