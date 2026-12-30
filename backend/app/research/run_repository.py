@@ -118,3 +118,38 @@ async def recover_interrupted_research_runs(
     for run in runs:
         recover_interrupted_run(run, now=timestamp)
     return len(runs)
+
+async def get_research_run(
+    session: AsyncSession,
+    run_id: UUID,
+    *,
+    for_update: bool = False,
+) -> ResearchRun | None:
+    """Return one research run by UUID, optionally locking its row."""
+    statement = select(ResearchRun).where(ResearchRun.id == run_id)
+    if for_update:
+        statement = statement.with_for_update()
+    return await session.scalar(statement)
+
+
+async def get_active_research_run(
+    session: AsyncSession,
+    project_id: UUID,
+) -> ResearchRun | None:
+    """Return the most recently created active run for a project."""
+    active_statuses = [
+        ResearchRunStatus.QUEUED.value,
+        ResearchRunStatus.RUNNING.value,
+        ResearchRunStatus.PARTIAL.value,
+    ]
+    statement = (
+        select(ResearchRun)
+        .where(
+            ResearchRun.project_id == project_id,
+            ResearchRun.status.in_(active_statuses),
+        )
+        .order_by(ResearchRun.created_at.desc(), ResearchRun.id.desc())
+        .limit(1)
+    )
+    return await session.scalar(statement)
+
