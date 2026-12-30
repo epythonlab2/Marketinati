@@ -210,3 +210,43 @@ def test_project_and_research_run_routes_are_documented() -> None:
     assert "/api/v1/research-runs/{run_id}" in paths
     assert "/api/v1/research-runs/{run_id}/cancel" in paths
     assert "/api/v1/research-runs/{run_id}/retry" in paths
+
+
+def test_repeated_research_run_request_returns_success_not_created(monkeypatch) -> None:
+    project = project_record()
+    run = run_record(project.id)
+    monkeypatch.setattr(runs_api, "get_project", AsyncMock(return_value=project))
+    monkeypatch.setattr(
+        runs_api,
+        "create_or_get_active_research_run",
+        AsyncMock(return_value=(run, False)),
+    )
+    app.dependency_overrides[get_db_session] = override_session
+
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                f"/api/v1/projects/{project.id}/research-runs",
+                json={"query": "Assess local demand", "idempotency_key": "request-001"},
+            )
+    finally:
+        app.dependency_overrides.pop(get_db_session, None)
+
+    assert response.status_code == 200
+    assert response.json()["id"] == str(run.id)
+
+
+def test_queued_research_run_cannot_be_retried(monkeypatch) -> None:
+    run = run_record(uuid4())
+    monkeypatch.setattr(runs_api, "get_research_run", AsyncMock(return_value=run))
+    app.dependency_overrides[get_db_session] = override_session
+
+    try:
+        with TestClient(app) as client:
+            response = client.post(f"/api/v1/research-runs/{run.id}/retry")
+    finally:
+        app.dependency_overrides.pop(get_db_session, None)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "invalid_research_run_transition"
+
