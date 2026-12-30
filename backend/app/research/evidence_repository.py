@@ -53,8 +53,10 @@ def _build_metadata(record: NormalizedResearchRecord) -> dict[str, Any]:
         "raw_captured_at": record.raw_captured_at,
         "raw_published_at": record.raw_published_at,
         "published_date": (
-            record.published_at if isinstance(record.published_at, date)
-            and not isinstance(record.published_at, datetime) else None
+            record.published_at
+            if isinstance(record.published_at, date)
+            and not isinstance(record.published_at, datetime)
+            else None
         ),
         "normalization_issues": [
             {
@@ -132,9 +134,7 @@ async def persist_normalized_evidence(
     """
     _validate_record(record)
     metadata_json = _build_metadata(record)
-    published_at = (
-        record.published_at if isinstance(record.published_at, datetime) else None
-    )
+    published_at = record.published_at if isinstance(record.published_at, datetime) else None
     values = {
         "research_run_id": record.research_run_id,
         "source_id": record.source_id,

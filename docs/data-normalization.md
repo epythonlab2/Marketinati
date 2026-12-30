@@ -93,3 +93,17 @@ the source registry, import user files, verify publisher identity, validate
 geographic truth, or infer missing metadata. It does not decide whether a claim
 is true. Structured issues must be reviewed by downstream processing rather than
 silently discarded.
+
+## Project and source repositories
+
+Project persistence is provided by `backend.app.research.project_repository`:
+- `create_project` validates project fields, adds the ORM entity, and flushes it.
+- `get_project` retrieves a project by UUID and returns `None` when absent.
+- `list_projects` supports optional status filtering and bounded pagination. Results are ordered by update time and UUID for stable pages.
+
+Source persistence is provided by `backend.app.research.source_repository`:
+- `create_source` validates the project UUID, HTTP(S) canonical URL, source type, and optional metadata before adding and flushing the entity.
+- `get_source` retrieves a source by UUID and returns `None` when absent.
+- `list_sources` requires a project or research-run scope. Research-run filtering joins evidence, because the existing Source model has no direct research-run relationship. When both scopes are supplied, both filters apply. Results are distinct and ordered by creation time and UUID.
+
+Both repositories cap page size at 100 and reject negative offsets. They may flush to surface database constraints, but never commit or roll back. The service or API layer that opens the transaction remains responsible for its outcome.

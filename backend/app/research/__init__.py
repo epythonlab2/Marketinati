@@ -8,6 +8,7 @@ from backend.app.research.normalization import (
     RawSourceRecord,
     normalize_record,
 )
+from backend.app.research.project_repository import create_project, get_project, list_projects
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -17,6 +18,7 @@ from backend.app.research.run_lifecycle import (
     retry_research_run,
     transition_research_run,
 )
+from backend.app.research.source_repository import create_source, get_source, list_sources
 
 __all__ = [
     "InvalidResearchRunTransition",
@@ -25,7 +27,13 @@ __all__ = [
     "NormalizedResearchRecord",
     "RawSourceRecord",
     "ResearchRunStatus",
+    "create_project",
+    "create_source",
     "expire_timed_out_run",
+    "get_project",
+    "get_source",
+    "list_projects",
+    "list_sources",
     "normalize_record",
     "persist_normalized_evidence",
     "recover_interrupted_run",
