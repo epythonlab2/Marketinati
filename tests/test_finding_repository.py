@@ -17,7 +17,7 @@ from backend.app.research.finding_repository import (
 
 def test_create_finding_links_same_run_evidence_and_leaves_transaction_open() -> None:
     run_id, evidence_id = uuid4(), uuid4()
-    evidence = Mock(spec=Evidence)
+    evidence = Evidence()
     scalars = Mock()
     scalars.all.return_value = [evidence]
     session = SimpleNamespace(
