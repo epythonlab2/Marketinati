@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,6 +34,7 @@ async def create_research_run_endpoint(
     project_id: UUID,
     payload: ResearchRunCreate,
     session: Annotated[AsyncSession, Depends(get_db_session)],
+    response: Response,
 ) -> ResearchRunResponse:
     """Create or return an active idempotent research run."""
     try:
@@ -45,7 +46,7 @@ async def create_research_run_endpoint(
                     "project_not_found",
                     "The requested project does not exist.",
                 )
-            run, _ = await create_or_get_active_research_run(
+            run, created = await create_or_get_active_research_run(
                 session,
                 project_id=project_id,
                 query=payload.query,
@@ -66,6 +67,7 @@ async def create_research_run_endpoint(
         ) from exc
     except ValueError as exc:
         raise AppError(422, "invalid_research_run", str(exc)) from exc
+    response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
     return ResearchRunResponse.model_validate(run)
 
 
