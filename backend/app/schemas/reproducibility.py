@@ -7,12 +7,29 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-_SECRET_KEY = re.compile(
-    r"(^|[_-])(api[_-]?key|access[_-]?token|refresh[_-]?token|secret|password|"
-    r"credential|authorization|private[_-]?key)([_-]|$)",
-    re.IGNORECASE,
+_SECRET_VALUE = re.compile(
+    r"(?i)(\bBearer\s+[A-Za-z0-9._~+/=-]{8,}|\bsk-[A-Za-z0-9_-]{16,}|"
+    r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bAIza[A-Za-z0-9_-]{30,}|"
+    r"\bAKIA[0-9A-Z]{16}|\bxox[baprs]-[A-Za-z0-9-]{10,})"
 )
-_SECRET_VALUE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{8,}")
+
+
+def _is_secret_key(key: str) -> bool:
+    normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key).lower()
+    parts = set(filter(None, re.split(r"[^a-z0-9]+", normalized)))
+    return bool(
+        parts
+        & {
+            "token",
+            "secret",
+            "password",
+            "credential",
+            "authorization",
+            "auth",
+        }
+    ) or ("api" in parts and "key" in parts) or (
+        "private" in parts and "key" in parts
+    )
 
 
 def _validate_safe_json(value: Any, path: str = "ai_settings") -> None:
@@ -33,7 +50,7 @@ def _validate_safe_json(value: Any, path: str = "ai_settings") -> None:
         for key, item in value.items():
             if not isinstance(key, str):
                 raise ValueError(f"{path} keys must be strings.")
-            if _SECRET_KEY.search(key):
+            if _is_secret_key(key):
                 raise ValueError(f"{path}.{key} is not permitted in reproducibility metadata.")
             _validate_safe_json(item, f"{path}.{key}")
         return
