@@ -102,8 +102,13 @@ def test_project_create_endpoint_returns_created_project(monkeypatch) -> None:
 
 
 def test_project_create_rejects_whitespace_only_name() -> None:
-    with TestClient(app) as client:
-        response = client.post("/api/v1/projects", json={"name": "   "})
+    app.dependency_overrides[get_db_session] = override_session
+
+    try:
+        with TestClient(app) as client:
+            response = client.post("/api/v1/projects", json={"name": "   "})
+    finally:
+        app.dependency_overrides.pop(get_db_session, None)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
