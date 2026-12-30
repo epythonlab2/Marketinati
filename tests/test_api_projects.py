@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.api import projects as projects_api
@@ -32,6 +33,14 @@ class FakeSession:
 
 async def override_session():
     yield FakeSession()
+
+
+@pytest.fixture(autouse=True)
+def disable_database_lifespan(monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.main.get_settings",
+        lambda: SimpleNamespace(database_url=None),
+    )
 
 
 def project_record():
