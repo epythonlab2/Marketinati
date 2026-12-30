@@ -43,6 +43,13 @@ def test_create_research_run_allocates_metadata_and_run_number() -> None:
         assert run.retry_count == 0
         assert run.max_retries == 2
         assert run.ai_provider == "ollama"
+        snapshot = run.reproducibility_snapshot
+        assert snapshot["schema_version"] == 1
+        assert snapshot["status"] == "captured"
+        assert snapshot["captured_at"] == now.isoformat()
+        assert snapshot["workflow_version"] == "1"
+        assert snapshot["query"] == "Assess local demand"
+        assert snapshot["ai_provider"] == "ollama"
         session.add.assert_called_once_with(run)
         session.flush.assert_awaited_once()
 
