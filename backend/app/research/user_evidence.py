@@ -252,12 +252,22 @@ async def import_user_csv(
 
 
 async def list_run_evidence(
-    session: AsyncSession, research_run_id: UUID
+    session: AsyncSession,
+    research_run_id: UUID,
+    *,
+    limit: int = 20,
+    offset: int = 0,
 ) -> list[Evidence]:
-    """List evidence for a run with source origin available to the response layer."""
+    """List evidence for a run with bounded, deterministic pagination."""
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+        raise ValueError("limit must be between 1 and 100.")
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise ValueError("offset must be a non-negative integer.")
     result = await session.scalars(
         select(Evidence)
         .where(Evidence.research_run_id == research_run_id)
-        .order_by(Evidence.captured_at, Evidence.id)
+        .order_by(Evidence.captured_at.desc(), Evidence.id.desc())
+        .limit(limit)
+        .offset(offset)
     )
     return list(result.all())
