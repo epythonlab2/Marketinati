@@ -5,9 +5,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
-
 import pytest
+from fastapi.testclient import TestClient
 
 from backend.app.api import projects as projects_api
 from backend.app.api import research_runs as runs_api
