@@ -29,6 +29,11 @@ from backend.app.research.run_lifecycle import (
     retry_research_run,
     transition_research_run,
 )
+from backend.app.research.run_repository import (
+    create_or_get_active_research_run,
+    get_active_research_run,
+    get_research_run,
+)
 from backend.app.research.source_repository import create_source, get_source, list_sources
 
 __all__ = [
@@ -40,13 +45,16 @@ __all__ = [
     "ResearchRunStatus",
     "create_competitor",
     "create_finding",
+    "create_or_get_active_research_run",
     "create_project",
     "create_report",
     "create_source",
     "expire_timed_out_run",
     "get_competitor",
     "get_finding",
+    "get_active_research_run",
     "get_project",
+    "get_research_run",
     "get_report",
     "get_source",
     "list_competitors",
