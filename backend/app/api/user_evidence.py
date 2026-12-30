@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db_session
@@ -100,11 +100,13 @@ async def import_user_csv_endpoint(
 async def list_run_evidence_endpoint(
     run_id: UUID,
     session: Annotated[AsyncSession, Depends(get_db_session)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[EvidenceResponse]:
-    """List evidence for a run, including provenance in metadata_json."""
+    """List evidence for a run with bounded, deterministic pagination."""
     from backend.app.research.run_repository import get_research_run
 
     run = await get_research_run(session, run_id)
     if run is None:
         raise AppError(404, "research_run_not_found", "The requested research run does not exist.")
-    return [_response(record) for record in await list_run_evidence(session, run_id)]
+    return [_response(record) for record in await list_run_evidence(session, run_id, limit=limit, offset=offset)]
