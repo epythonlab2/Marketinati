@@ -153,4 +153,3 @@ async def get_active_research_run(
         .limit(1)
     )
     return await session.scalar(statement)
-

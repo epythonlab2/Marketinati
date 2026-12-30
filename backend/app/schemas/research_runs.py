@@ -6,10 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
-ResearchRunStatusValue = Literal[
-    "queued", "running", "partial", "completed", "failed", "cancelled"
-]
+ResearchRunStatusValue = Literal["queued", "running", "partial", "completed", "failed", "cancelled"]
 
 
 class ResearchRunCreate(BaseModel):
@@ -76,4 +73,3 @@ class ResearchRunResponse(BaseModel):
     recovery_metadata: dict[str, Any]
     created_at: datetime
     updated_at: datetime
-

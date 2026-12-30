@@ -50,7 +50,9 @@ async def list_projects_endpoint(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
-    project_status: Annotated[str | None, Query(alias="status", pattern="^(active|archived)$")] = None,
+    project_status: Annotated[
+        str | None, Query(alias="status", pattern="^(active|archived)$")
+    ] = None,
 ) -> ProjectListResponse:
     """Return a page of projects, optionally filtered by status."""
     projects = await list_projects(

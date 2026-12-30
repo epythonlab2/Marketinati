@@ -258,4 +258,3 @@ def test_queued_research_run_cannot_be_retried(monkeypatch) -> None:
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "invalid_research_run_transition"
-
