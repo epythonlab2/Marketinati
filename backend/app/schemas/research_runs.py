@@ -77,10 +77,3 @@ class ResearchRunResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-
-class ProjectListResponse(BaseModel):
-    """Paginated project collection."""
-
-    items: list[ProjectResponse]
-    limit: int
-    offset: int
