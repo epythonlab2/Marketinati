@@ -48,6 +48,8 @@ def test_legacy_snapshot_is_explicitly_unknown():
         {"credential": "not-allowed"},
         {"headers": {"Authorization": "Bearer abcdefghijklmnop"}},
         {"endpoint": "Bearer abcdefghijklmnop"},
+        {"endpoint": "sk-12345678901234567890"},
+        {"accessToken": "hidden"},
     ],
 )
 def test_snapshot_rejects_secret_bearing_settings(settings):
