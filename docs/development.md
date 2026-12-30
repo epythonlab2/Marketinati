@@ -1,6 +1,6 @@
 # Marketinati local development
 
-Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
+Marketinati is a local-first AI market research application. The approved MVP uses React + Vite, Python + FastAPI, PostgreSQL with SQLAlchemy and Alembic migrations, and a local AI runtime. It does not require a paid API, hosted database, or paid hosting service.
 
 ## Prerequisites
 
@@ -8,10 +8,10 @@ Marketinati is a local-first AI market research application. The approved MVP us
 - Python 3.11 or newer.
 - uv for Python dependency and environment management.
 - Node.js 22 or newer and npm.
-- PostgreSQL for the database milestone.
+- PostgreSQL for database-backed features.
 - Ollama for the local AI milestone.
 
-PostgreSQL and Ollama are not required to run the current health endpoint or frontend shell. Their application integrations will be added in later milestones.
+PostgreSQL is not required to start the API or use the process health endpoint. It is required for database-backed features.
 
 ## Repository setup
 
@@ -28,7 +28,28 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-The example values are local placeholders. Do not commit `.env` or put real passwords, API keys, tokens, or private data in Git. The database and Ollama variables are reserved for later integration; the current health endpoint does not connect to either service.
+Set `DATABASE_URL` in `.env` to your local PostgreSQL database. The expected SQLAlchemy URL format is:
+
+```dotenv
+DATABASE_URL=postgresql+asyncpg://marketinati:your-local-password@127.0.0.1:5432/marketinati
+```
+
+Create the local database and role using your PostgreSQL installation. Replace the example password with a local secret. Do not commit `.env` or put real passwords, API keys, tokens, or private data in Git.
+
+Apply and inspect the schema from the repository root:
+
+```bash
+uv run alembic upgrade head
+uv run alembic current
+uv run alembic check
+```
+
+For a destructive downgrade/reapply check, use only a disposable database:
+
+```bash
+uv run alembic downgrade base
+uv run alembic upgrade head
+```
 
 ## Backend
 
@@ -44,14 +65,18 @@ Start the API from the repository root:
 uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Check the health endpoint at `http://127.0.0.1:8000/health`.
+Check the health endpoint at `http://127.0.0.1:8000/health`. The process health endpoint does not require a database connection.
 
 Run backend checks:
 
 ```bash
 uv run ruff check .
 uv run pytest
+uv run alembic history
 ```
+
+Alembic commands require a configured PostgreSQL database. The unit test suite
+checks the migration chain and configuration without requiring PostgreSQL.
 
 ## Frontend
 
