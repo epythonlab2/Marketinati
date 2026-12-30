@@ -69,7 +69,9 @@ def test_get_report_validates_id_and_list_reports_filters_and_orders() -> None:
     report = Mock(spec=Report)
     scalars = Mock()
     scalars.all.return_value = [report]
-    session = SimpleNamespace(get=AsyncMock(return_value=report), scalars=AsyncMock(return_value=scalars))
+    session = SimpleNamespace(
+        get=AsyncMock(return_value=report), scalars=AsyncMock(return_value=scalars)
+    )
     report_id, run_id = uuid4(), uuid4()
 
     async def exercise() -> None:
