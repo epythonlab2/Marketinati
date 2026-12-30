@@ -20,11 +20,6 @@ from backend.app.research.normalization import (
 )
 from backend.app.research.project_repository import create_project, get_project, list_projects
 from backend.app.research.report_repository import create_report, get_report, list_reports
-from backend.app.research.run_repository import (
-    create_or_get_active_research_run,
-    get_active_research_run,
-    get_research_run,
-)
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -33,6 +28,11 @@ from backend.app.research.run_lifecycle import (
     request_run_cancellation,
     retry_research_run,
     transition_research_run,
+)
+from backend.app.research.run_repository import (
+    create_or_get_active_research_run,
+    get_active_research_run,
+    get_research_run,
 )
 from backend.app.research.source_repository import create_source, get_source, list_sources
 
