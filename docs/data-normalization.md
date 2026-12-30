@@ -107,3 +107,14 @@ Source persistence is provided by `backend.app.research.source_repository`:
 - `list_sources` requires a project or research-run scope. Research-run filtering joins evidence, because the existing Source model has no direct research-run relationship. When both scopes are supplied, both filters apply. Results are distinct and ordered by creation time and UUID.
 
 Both repositories cap page size at 100 and reject negative offsets. They may flush to surface database constraints, but never commit or roll back. The service or API layer that opens the transaction remains responsible for its outcome.
+
+ 
+## Finding, competitor, and report repositories
+
+Finding persistence is provided by `backend.app.research.finding_repository`. `create_finding` validates the epistemic classification, confidence, support status, required claim text, metadata, and evidence identifiers. Evidence links are accepted only when every evidence row belongs to the same research run as the finding. `get_finding` retrieves by UUID; `list_findings` is scoped to one run and supports classification and support-status filters.
+
+Competitor persistence is provided by `backend.app.research.competitor_repository`. `create_competitor` verifies that the selected research run exists and belongs to the supplied project before writing. Website URLs must be HTTP(S); strengths and weaknesses are stored as validated string lists. `get_competitor` retrieves by UUID; `list_competitors` requires a project or run scope and intersects both filters when both are supplied.
+
+Report persistence is provided by `backend.app.research.report_repository`. `create_report` validates the run UUID, title, report status, format, JSON-compatible structured content, and optional timezone-aware generation timestamp. `get_report` retrieves by UUID; `list_reports` is scoped to one run and supports status and format filters.
+
+All three repositories use deterministic creation-time and UUID ordering, cap page size at 100, and reject invalid identifiers and pagination values before querying. JSON documents reject unsupported values and non-finite numbers. Each create operation adds and flushes but never commits or rolls back; the caller owns the transaction. These repositories persist supplied research observations and report data only. They do not discover competitors, infer findings, assess truth, or generate report content.
