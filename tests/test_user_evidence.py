@@ -2,6 +2,7 @@
 
 import pytest
 
+from backend.app.main import app
 from backend.app.research.user_evidence import (
     MAX_CSV_BYTES,
     UserEvidenceValidationError,
@@ -26,17 +27,14 @@ def test_csv_parser_preserves_rows_and_treats_formula_as_text():
 @pytest.mark.parametrize(
     ("payload", "filename", "message"),
     [
-        (b"content\n", "empty.csv", "at least one data row"),
-        (b"title\nOnly title\n", "missing.csv", "content column"),
-        (b"content,extra\nvalue,one,two\n", "malformed.csv", "more values"),
-        (b"content\nvalue\n", "notes.txt", ".csv"),
-        (b"content\n\xff\n", "encoding.csv", "UTF-8"),
-        (b"content\nvalue\n", "notes.csv", "not used"),
+        (b"content\\n", "empty.csv", "at least one data row"),
+        (b"title\\nOnly title\\n", "missing.csv", "content column"),
+        (b"content,extra\\nvalue,one,two\\n", "malformed.csv", "more values"),
+        (b"content\\nvalue\\n", "notes.txt", ".csv"),
+        (b"content\\n\\xff\\n", "encoding.csv", "UTF-8"),
     ],
 )
 def test_csv_parser_rejects_invalid_input(payload, filename, message):
-    if message == "not used":
-        return
     with pytest.raises(UserEvidenceValidationError, match=message):
         parse_csv_evidence(payload, filename)
 
@@ -56,3 +54,11 @@ def test_csv_parser_rejects_invalid_reference_url():
         parse_csv_evidence(
             b"content,reference_url\nvalue,file:///etc/passwd\n", "reference.csv"
         )
+
+
+
+def test_user_evidence_routes_are_documented():
+    paths = app.openapi()["paths"]
+    assert "/api/v1/projects/{project_id}/research-runs/{run_id}/evidence/notes" in paths
+    assert "/api/v1/projects/{project_id}/research-runs/{run_id}/evidence/csv" in paths
+    assert "/api/v1/research-runs/{run_id}/evidence" in paths

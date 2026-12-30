@@ -72,7 +72,14 @@ async def import_user_csv_endpoint(
     filename = request.headers.get("x-filename", "").strip()
     if not filename:
         raise AppError(422, "missing_filename", "The X-Filename header is required.")
-    payload = await request.body()
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > 2 * 1024 * 1024:
+            raise AppError(413, "evidence_file_too_large", "CSV files must not exceed 2 MiB.")
+        chunks.append(chunk)
+    payload = b"".join(chunks)
     try:
         async with session.begin():
             records = await import_user_csv(
