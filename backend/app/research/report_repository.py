@@ -62,9 +62,9 @@ async def create_report(
     _validate_uuid(research_run_id, "research_run_id")
     if not isinstance(title, str) or not title.strip() or len(title.strip()) > 240:
         raise ValueError("title must be a non-empty string of at most 240 characters.")
-    if status not in REPORT_STATUSES:
+    if not isinstance(status, str) or status not in REPORT_STATUSES:
         raise ValueError("status is not supported by the report model.")
-    if format not in REPORT_FORMATS:
+    if not isinstance(format, str) or format not in REPORT_FORMATS:
         raise ValueError("format must be json or markdown.")
     if content is not None and not isinstance(content, Mapping):
         raise ValueError("content must be a mapping.")
@@ -108,9 +108,9 @@ async def list_reports(
     """Return a stable, bounded page of reports for one research run."""
     _validate_uuid(research_run_id, "research_run_id")
     _validate_pagination(limit, offset)
-    if status is not None and status not in REPORT_STATUSES:
+    if status is not None and (not isinstance(status, str) or status not in REPORT_STATUSES):
         raise ValueError("status is not supported by the report model.")
-    if format is not None and format not in REPORT_FORMATS:
+    if format is not None and (not isinstance(format, str) or format not in REPORT_FORMATS):
         raise ValueError("format must be json or markdown.")
 
     statement = select(Report).where(Report.research_run_id == research_run_id)
