@@ -1,8 +1,8 @@
 """Versioned, secret-free research-run reproducibility metadata."""
 
-from datetime import datetime
 import math
 import re
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -26,6 +26,7 @@ def _is_secret_key(key: str) -> bool:
             "credential",
             "authorization",
             "auth",
+            "key",
         }
     ) or ("api" in parts and "key" in parts) or (
         "private" in parts and "key" in parts
