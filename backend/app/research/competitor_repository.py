@@ -77,7 +77,7 @@ async def create_competitor(
     _validate_uuid(research_run_id, "research_run_id")
     if not isinstance(name, str) or not name.strip() or len(name.strip()) > 200:
         raise ValueError("name must be a non-empty string of at most 200 characters.")
-    if status not in COMPETITOR_STATUSES:
+    if not isinstance(status, str) or status not in COMPETITOR_STATUSES:
         raise ValueError("status is not supported by the competitor model.")
     if website_url is not None:
         if not isinstance(website_url, str) or not website_url.strip():
@@ -150,7 +150,7 @@ async def list_competitors(
         _validate_uuid(project_id, "project_id")
     if research_run_id is not None:
         _validate_uuid(research_run_id, "research_run_id")
-    if status is not None and status not in COMPETITOR_STATUSES:
+    if status is not None and (not isinstance(status, str) or status not in COMPETITOR_STATUSES):
         raise ValueError("status is not supported by the competitor model.")
 
     statement = select(Competitor)
