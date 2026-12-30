@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
+from backend.app.main import app
 from backend.app.schemas.reproducibility import ReproducibilitySnapshot
 from backend.app.schemas.research_runs import ResearchRunResponse
 
@@ -64,3 +65,12 @@ def test_snapshot_rejects_non_json_values_and_non_finite_numbers():
 
 def test_research_run_response_exposes_reproducibility_snapshot():
     assert "reproducibility_snapshot" in ResearchRunResponse.model_fields
+    properties = app.openapi()["components"]["schemas"]["ResearchRunResponse"]["properties"]
+    assert "reproducibility_snapshot" in properties
+
+
+def test_missing_response_snapshot_defaults_to_legacy_unknown():
+    field = ResearchRunResponse.model_fields["reproducibility_snapshot"]
+    snapshot = field.default_factory()
+    assert snapshot.schema_version == 0
+    assert snapshot.status == "legacy_unknown"
