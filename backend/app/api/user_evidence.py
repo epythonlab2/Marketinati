@@ -109,4 +109,5 @@ async def list_run_evidence_endpoint(
     run = await get_research_run(session, run_id)
     if run is None:
         raise AppError(404, "research_run_not_found", "The requested research run does not exist.")
-    return [_response(record) for record in await list_run_evidence(session, run_id, limit=limit, offset=offset)]
+    records = await list_run_evidence(session, run_id, limit=limit, offset=offset)
+    return [_response(record) for record in records]
