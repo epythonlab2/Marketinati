@@ -73,6 +73,11 @@ class ResearchRunResponse(BaseModel):
     ai_model_version: str | None
     ai_settings: dict[str, Any]
     recovery_metadata: dict[str, Any]
-    reproducibility_snapshot: ReproducibilitySnapshot
+    reproducibility_snapshot: ReproducibilitySnapshot = Field(
+        default_factory=lambda: ReproducibilitySnapshot(
+            schema_version=0,
+            status="legacy_unknown",
+        )
+    )
     created_at: datetime
     updated_at: datetime
