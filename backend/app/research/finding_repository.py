@@ -13,9 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.models import Evidence, Finding
 
-FINDING_CLASSIFICATIONS = frozenset(
-    {"fact", "interpretation", "estimate", "hypothesis", "unknown"}
-)
+FINDING_CLASSIFICATIONS = frozenset({"fact", "interpretation", "estimate", "hypothesis", "unknown"})
 FINDING_CONFIDENCE_LEVELS = frozenset({"low", "medium", "high"})
 FINDING_SUPPORT_STATUSES = frozenset({"supported", "partial", "unsupported"})
 DEFAULT_PAGE_SIZE = 20

@@ -21,8 +21,11 @@ def test_create_finding_links_same_run_evidence_and_leaves_transaction_open() ->
     scalars = Mock()
     scalars.all.return_value = [evidence]
     session = SimpleNamespace(
-        add=Mock(), flush=AsyncMock(), scalars=AsyncMock(return_value=scalars),
-        commit=Mock(), rollback=Mock(),
+        add=Mock(),
+        flush=AsyncMock(),
+        scalars=AsyncMock(return_value=scalars),
+        commit=Mock(),
+        rollback=Mock(),
     )
 
     async def exercise() -> None:
@@ -124,8 +127,12 @@ def test_list_findings_filters_orders_and_paginates() -> None:
 
     async def exercise() -> None:
         await list_findings(
-            session, research_run_id=uuid4(), classification="fact",
-            support_status="supported", limit=5, offset=10,
+            session,
+            research_run_id=uuid4(),
+            classification="fact",
+            support_status="supported",
+            limit=5,
+            offset=10,
         )
         sql = str(session.scalars.await_args.args[0])
         assert "findings.research_run_id =" in sql
