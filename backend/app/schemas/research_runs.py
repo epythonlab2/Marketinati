@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.schemas.reproducibility import ReproducibilitySnapshot
+
 ResearchRunStatusValue = Literal["queued", "running", "partial", "completed", "failed", "cancelled"]
 
 
@@ -71,5 +73,6 @@ class ResearchRunResponse(BaseModel):
     ai_model_version: str | None
     ai_settings: dict[str, Any]
     recovery_metadata: dict[str, Any]
+    reproducibility_snapshot: ReproducibilitySnapshot
     created_at: datetime
     updated_at: datetime
