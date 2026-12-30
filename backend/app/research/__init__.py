@@ -1,6 +1,16 @@
 """Research execution, persistence, and normalization helpers."""
 
+from backend.app.research.competitor_repository import (
+    create_competitor,
+    get_competitor,
+    list_competitors,
+)
 from backend.app.research.evidence_repository import persist_normalized_evidence
+from backend.app.research.finding_repository import (
+    create_finding,
+    get_finding,
+    list_findings,
+)
 from backend.app.research.normalization import (
     IssueCode,
     NormalizationIssue,
@@ -9,6 +19,7 @@ from backend.app.research.normalization import (
     normalize_record,
 )
 from backend.app.research.project_repository import create_project, get_project, list_projects
+from backend.app.research.report_repository import create_report, get_report, list_reports
 from backend.app.research.run_lifecycle import (
     InvalidResearchRunTransition,
     ResearchRunStatus,
@@ -27,12 +38,21 @@ __all__ = [
     "NormalizedResearchRecord",
     "RawSourceRecord",
     "ResearchRunStatus",
+    "create_competitor",
+    "create_finding",
     "create_project",
+    "create_report",
     "create_source",
     "expire_timed_out_run",
+    "get_competitor",
+    "get_finding",
     "get_project",
+    "get_report",
     "get_source",
+    "list_competitors",
+    "list_findings",
     "list_projects",
+    "list_reports",
     "list_sources",
     "normalize_record",
     "persist_normalized_evidence",
