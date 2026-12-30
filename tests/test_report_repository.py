@@ -77,8 +77,12 @@ def test_get_report_validates_id_and_list_reports_filters_and_orders() -> None:
     async def exercise() -> None:
         assert await get_report(session, report_id) is report
         assert await list_reports(
-            session, research_run_id=run_id, status="ready",
-            format="json", limit=5, offset=10,
+            session,
+            research_run_id=run_id,
+            status="ready",
+            format="json",
+            limit=5,
+            offset=10,
         ) == [report]
         sql = str(session.scalars.await_args.args[0])
         assert "reports.research_run_id =" in sql

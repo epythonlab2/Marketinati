@@ -20,8 +20,11 @@ def test_create_competitor_validates_relationship_and_flushes() -> None:
     run = Mock(spec=ResearchRun)
     run.project_id = project_id
     session = SimpleNamespace(
-        get=AsyncMock(return_value=run), add=Mock(), flush=AsyncMock(),
-        commit=Mock(), rollback=Mock(),
+        get=AsyncMock(return_value=run),
+        add=Mock(),
+        flush=AsyncMock(),
+        commit=Mock(),
+        rollback=Mock(),
     )
 
     async def exercise() -> None:
@@ -88,7 +91,9 @@ def test_create_competitor_rejects_invalid_values(
 ) -> None:
     session = SimpleNamespace(get=AsyncMock(), add=Mock(), flush=AsyncMock())
     options: dict[str, object] = {
-        "project_id": uuid4(), "research_run_id": uuid4(), "name": "Competitor"
+        "project_id": uuid4(),
+        "research_run_id": uuid4(),
+        "name": "Competitor",
     }
     options.update(overrides)
 
@@ -114,8 +119,12 @@ def test_get_competitor_and_list_competitors() -> None:
     async def exercise() -> None:
         assert await get_competitor(session, competitor_id) is competitor
         assert await list_competitors(
-            session, project_id=project_id, research_run_id=run_id,
-            status="active", limit=5, offset=10,
+            session,
+            project_id=project_id,
+            research_run_id=run_id,
+            status="active",
+            limit=5,
+            offset=10,
         ) == [competitor]
         sql = str(session.scalars.await_args.args[0])
         assert "competitors.project_id =" in sql
