@@ -119,6 +119,7 @@ async def recover_interrupted_research_runs(
         recover_interrupted_run(run, now=timestamp)
     return len(runs)
 
+
 async def get_research_run(
     session: AsyncSession,
     run_id: UUID,
