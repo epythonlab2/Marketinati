@@ -156,6 +156,8 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="ck_sources_fetch_status",
         ),
         UniqueConstraint("project_id", "canonical_url", name="uq_sources_project_url"),
+        CheckConstraint("source_origin IN ('public', 'user_provided')", name="ck_sources_origin"),
+        CheckConstraint("(source_origin = 'public' AND canonical_url IS NOT NULL) OR (source_origin = 'user_provided' AND canonical_url IS NULL)", name="ck_sources_origin_url"),
         Index("ix_sources_project_type", "project_id", "source_type"),
         Index("ix_sources_fetch_status", "fetch_status"),
     )
@@ -163,7 +165,8 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     project_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("projects.id", ondelete="RESTRICT"), nullable=False
     )
-    canonical_url: Mapped[str] = mapped_column(Text, nullable=False)
+    canonical_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_origin: Mapped[str] = mapped_column(String(24), nullable=False, default="public")
     title: Mapped[str | None] = mapped_column(Text)
     publisher: Mapped[str | None] = mapped_column(String(240))
     source_type: Mapped[str] = mapped_column(String(20), nullable=False, default="website")
