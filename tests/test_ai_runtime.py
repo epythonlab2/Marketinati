@@ -49,6 +49,7 @@ def test_ai_settings_read_provider_neutral_environment(monkeypatch) -> None:
         ("AI_TEMPERATURE", "2.1"),
         ("AI_CONTEXT_SIZE", "255"),
         ("AI_CONTEXT_SIZE", "8193"),
+        ("AI_PROVIDER", "p" * 41),
         ("AI_BASE_URL", "file:///tmp/model"),
         ("AI_BASE_URL", "https://user:password@example.test"),
         ("AI_BASE_URL", "https://example.test?token=secret"),
