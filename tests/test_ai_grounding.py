@@ -209,7 +209,6 @@ def test_generation_service_sanitizes_unexpected_provider_exceptions() -> None:
             generate_research_answer(
                 FakeProvider(),
                 request,
-                evidence_by_id={},
                 timeout=10,
                 max_retries=0,
             )
@@ -239,8 +238,9 @@ def test_generation_service_validates_timeout_and_retry_bounds() -> None:
     with pytest.raises(ValueError):
         asyncio.run(
             generate_research_answer(
-                FakeProvider(), request,
-                evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
-                timeout=10, max_retries=6
+                FakeProvider(),
+                request,
+                timeout=10,
+                max_retries=6,
             )
         )
