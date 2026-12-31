@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.api import projects as projects_api
 from backend.app.api import research_runs as runs_api
+from backend.app.core.config import Settings
 from backend.app.core.database import get_db_session
 from backend.app.main import app
 
@@ -142,6 +143,16 @@ def test_research_run_create_endpoint_preserves_project_association(monkeypatch)
     run = run_record(project.id)
     create = AsyncMock(return_value=(run, True))
     monkeypatch.setattr(runs_api, "get_project", AsyncMock(return_value=project))
+    monkeypatch.setattr(
+        runs_api,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            AI_PROVIDER="ollama",
+            AI_MODEL="local-model",
+            AI_API_KEY="never-persist-this",
+        ),
+    )
     monkeypatch.setattr(runs_api, "create_or_get_active_research_run", create)
     app.dependency_overrides[get_db_session] = override_session
 
@@ -153,8 +164,6 @@ def test_research_run_create_endpoint_preserves_project_association(monkeypatch)
                     "query": "Assess local demand",
                     "idempotency_key": "request-001",
                     "geography": "Addis Ababa",
-                    "ai_provider": "ollama",
-                    "ai_model": "local-model",
                 },
             )
     finally:
@@ -165,7 +174,11 @@ def test_research_run_create_endpoint_preserves_project_association(monkeypatch)
     assert response.json()["run_number"] == 1
     create.assert_awaited_once()
     assert create.await_args.kwargs["idempotency_key"] == "request-001"
+    assert create.await_args.kwargs["ai_provider"] == "ollama"
     assert create.await_args.kwargs["ai_model"] == "local-model"
+    assert create.await_args.kwargs["ai_settings"]["context_size"] == 4096
+    assert "api_key" not in create.await_args.kwargs["ai_settings"]
+    assert "never-persist-this" not in repr(create.await_args.kwargs["ai_settings"])
 
 
 def test_research_run_create_returns_not_found_for_missing_project(monkeypatch) -> None:

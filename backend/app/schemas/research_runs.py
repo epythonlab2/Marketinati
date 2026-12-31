@@ -14,15 +14,13 @@ ResearchRunStatusValue = Literal["queued", "running", "partial", "completed", "f
 class ResearchRunCreate(BaseModel):
     """Request body for starting a research run."""
 
+    model_config = ConfigDict(extra="forbid")
+
     query: str = Field(min_length=1)
     geography: str | None = Field(default=None, max_length=240)
     idempotency_key: str | None = Field(default=None, max_length=128)
     timeout_seconds: int = Field(default=1800, gt=0)
     max_retries: int = Field(default=3, ge=0)
-    ai_provider: str | None = Field(default=None, max_length=40)
-    ai_model: str | None = Field(default=None, max_length=160)
-    ai_model_version: str | None = Field(default=None, max_length=120)
-    ai_settings: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("query")
     @classmethod

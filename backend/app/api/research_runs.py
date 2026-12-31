@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.ai.factory import build_ai_run_metadata
+from backend.app.core.config import get_settings
 from backend.app.core.database import get_db_session
 from backend.app.core.errors import AppError
 from backend.app.research.project_repository import get_project
@@ -47,6 +49,7 @@ async def create_research_run_endpoint(
                     "project_not_found",
                     "The requested project does not exist.",
                 )
+            ai_metadata = build_ai_run_metadata(get_settings())
             run, created = await create_or_get_active_research_run(
                 session,
                 project_id=project_id,
@@ -55,10 +58,7 @@ async def create_research_run_endpoint(
                 geography=payload.geography,
                 timeout_seconds=payload.timeout_seconds,
                 max_retries=payload.max_retries,
-                ai_provider=payload.ai_provider,
-                ai_model=payload.ai_model,
-                ai_model_version=payload.ai_model_version,
-                ai_settings=payload.ai_settings,
+                **ai_metadata,
             )
     except IntegrityError as exc:
         raise AppError(
