@@ -19,7 +19,7 @@ _RETRYABLE_PROVIDER_ERRORS = {
     AIErrorCategory.PROVIDER_ERROR,
 }
 _VALIDATION_FEEDBACK = (
-    "The previous response failed the required JSON or evidence-quotation validation. "
+    "VALIDATION FEEDBACK: The previous response failed the required JSON or evidence-quotation validation. "
     "Return only a corrected JSON object matching the supplied schema. Use only evidence IDs "
     "and exact quotations present in the input. Do not add unsupported factual claims."
 )
