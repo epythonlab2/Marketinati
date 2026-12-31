@@ -244,3 +244,57 @@ def test_generation_service_validates_timeout_and_retry_bounds() -> None:
                 max_retries=6,
             )
         )
+
+def test_generation_service_retries_transient_provider_failures() -> None:
+    class FakeProvider:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def generate(self, request: GenerationRequest, *, timeout: float):
+            self.calls += 1
+            if self.calls == 1:
+                raise AIProviderError(AIErrorCategory.TIMEOUT)
+            return _valid_response()
+
+    provider = FakeProvider()
+    request = build_research_request(
+        "Summarize.",
+        [{"evidence_id": "EV-1", "content": "9 of 15 respondents."}],
+    )
+    answer = asyncio.run(
+        generate_research_answer(
+            provider,
+            request,
+            timeout=10,
+            max_retries=1,
+        )
+    )
+
+    assert provider.calls == 2
+    assert answer.claims[0].claim_type.value == "fact"
+
+
+def test_generation_service_rejects_unversioned_prompt_before_provider_call() -> None:
+    class FakeProvider:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def generate(self, request: GenerationRequest, *, timeout: float):
+            self.calls += 1
+            return _valid_response()
+
+    provider = FakeProvider()
+    request = GenerationRequest(user_prompt='{"question":"test","evidence":[]}')
+
+    with pytest.raises(ResearchOutputError) as error:
+        asyncio.run(
+            generate_research_answer(
+                provider,
+                request,
+                timeout=10,
+                max_retries=0,
+            )
+        )
+
+    assert error.value.code == "unsupported_prompt_version"
+    assert provider.calls == 0
