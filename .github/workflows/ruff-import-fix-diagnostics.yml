@@ -1,0 +1,23 @@
+name: Ruff import fix diagnostics
+
+on:
+  push:
+    branches:
+      - phase/04-ai-prompt-safety-final
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install backend dependencies
+        run: uv sync --all-groups
+      - name: Show Ruff import fixes
+        run: |
+          uv run ruff check --fix backend/app/ai/grounding.py backend/app/ai/service.py tests/test_ai_grounding.py || true
+          git diff -- backend/app/ai/grounding.py backend/app/ai/service.py tests/test_ai_grounding.py
