@@ -126,12 +126,15 @@ def build_query(request: WikidataRequest) -> str:
     """Build one fixed-shape, English-label query with a hard result cap."""
     term = _escape_sparql_string(request.search_term.casefold())
     return (
-        "SELECT ?item ?itemLabel ?itemDescription WHERE {\n"
-        "  ?item rdfs:label ?itemLabel .\n"
-        '  FILTER(LANG(?itemLabel) = "en")\n'
-        f'  FILTER(CONTAINS(LCASE(STR(?itemLabel)), "{term}"))\n'
-        "  OPTIONAL { ?item schema:description ?itemDescription . FILTER(LANG(?itemDescription) = \"en\") }\n"
-        "  SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\". }\n"
+        "SELECT ?item ?itemLabel ?itemDescription WHERE {\\n"
+        "  SERVICE wikibase:mwapi {\\n"
+        '    bd:serviceParam wikibase:api "EntitySearch" ;\\n'
+        f'      wikibase:search "{term}" ;\\n'
+        '      wikibase:language "en" .\\n'
+        "    ?item wikibase:apiOutputItem mwapi:item .\\n"
+        "  }\\n"
+        '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }\\n'
+        '  OPTIONAL { ?item schema:description ?itemDescription . FILTER(LANG(?itemDescription) = "en") }\\n'
         f" }} LIMIT {request.limit}"
     )
 
