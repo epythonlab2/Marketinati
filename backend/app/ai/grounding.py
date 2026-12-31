@@ -168,6 +168,10 @@ def evidence_content_from_request(request: GenerationRequest) -> dict[str, str]:
         payload = json.loads(request.user_prompt)
         if not isinstance(payload, dict) or payload.get("prompt_version") != PROMPT_VERSION:
             raise ResearchOutputError("unsupported_prompt_version")
+        if request.system_prompt != SYSTEM_PROMPT:
+            raise ResearchOutputError("invalid_system_prompt")
+        if request.output_schema != ResearchAnswer.model_json_schema():
+            raise ResearchOutputError("invalid_output_schema")
         prompt_input = ResearchPromptInput(
             question=payload["question"],
             evidence=payload.get("evidence", []),
