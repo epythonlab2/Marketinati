@@ -162,6 +162,23 @@ def build_research_request(
     )
 
 
+def evidence_content_from_request(request: GenerationRequest) -> dict[str, str]:
+    """Extract the exact source text embedded by the versioned prompt builder."""
+    try:
+        payload = json.loads(request.user_prompt)
+        if not isinstance(payload, dict) or payload.get("prompt_version") != PROMPT_VERSION:
+            raise ResearchOutputError("unsupported_prompt_version")
+        prompt_input = ResearchPromptInput(
+            question=payload["question"],
+            evidence=payload.get("evidence", []),
+        )
+    except ResearchOutputError:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ResearchOutputError("invalid_prompt") from exc
+    return {item.evidence_id: item.content for item in prompt_input.evidence}
+
+
 def parse_research_answer(
     raw_output: str,
     evidence_by_id: dict[str, str],
