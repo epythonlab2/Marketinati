@@ -260,6 +260,7 @@ class WorldBankIndicatorsAdapter:
         observations: list[dict[str, Any]] = []
         first_url = _build_url(request, 1, approval["dataset_source_id"])
         pages_to_read = 1
+        expected_total: int | None = None
         request_count = 0
 
         for page in range(1, self.max_pages + 1):
@@ -276,13 +277,27 @@ class WorldBankIndicatorsAdapter:
                     "upstream_error", "World Bank API returned an unsuccessful status.",
                     http_status=response.status, request_count=request_count,
                 )
+            content_type = response.headers.get("content-type", "")
+            if content_type and "json" not in content_type.casefold():
+                raise WorldBankRetrievalError(
+                    "malformed_content_type",
+                    "World Bank response did not use JSON content type.",
+                    request_count=request_count,
+                    http_status=response.status,
+                )
             try:
                 metadata, page_observations = _parse_page(response.body)
             except WorldBankRetrievalError as exc:
                 exc.request_count = request_count
                 exc.http_status = response.status
                 raise
-            if metadata["page"] != page or metadata["pages"] < 0 or metadata["total"] < 0:
+            if (
+                metadata["page"] != page
+                or metadata["pages"] < 0
+                or metadata["total"] < 0
+                or not 1 <= metadata["per_page"] <= PER_PAGE
+                or (metadata["pages"] > 0 and metadata["pages"] < page)
+            ):
                 raise WorldBankRetrievalError("malformed_metadata", "World Bank pagination metadata is inconsistent.", request_count=request_count, http_status=response.status)
             if metadata["pages"] == 0 and metadata["total"] != 0:
                 raise WorldBankRetrievalError(
@@ -292,8 +307,7 @@ class WorldBankIndicatorsAdapter:
                     http_status=response.status,
                 )
             if (
-                metadata["per_page"] > PER_PAGE
-                or len(page_observations) > PER_PAGE
+                len(page_observations) > PER_PAGE
                 or metadata["total"] > metadata["pages"] * PER_PAGE
             ):
                 raise WorldBankRetrievalError(
@@ -306,6 +320,14 @@ class WorldBankIndicatorsAdapter:
                 raise WorldBankRetrievalError("pagination_limit", "World Bank result exceeds the configured page limit.", request_count=request_count, http_status=response.status)
             if page == 1:
                 pages_to_read = metadata["pages"]
+                expected_total = metadata["total"]
+            elif metadata["pages"] != pages_to_read or metadata["total"] != expected_total:
+                raise WorldBankRetrievalError(
+                    "malformed_metadata",
+                    "World Bank pagination metadata changed during collection.",
+                    request_count=request_count,
+                    http_status=response.status,
+                )
             observations.extend(page_observations)
             if page >= pages_to_read:
                 break
