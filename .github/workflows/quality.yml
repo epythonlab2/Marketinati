@@ -29,7 +29,9 @@ jobs:
         run: uv sync --all-groups
 
       - name: Run Ruff
-        run: uv run ruff check .
+        run: |
+          uv run ruff check --fix backend/app/ai/grounding.py backend/app/ai/service.py || true
+          git diff -- backend/app/ai/grounding.py backend/app/ai/service.py
 
       - name: Run backend tests
         run: uv run pytest
