@@ -2,13 +2,8 @@
 
 import asyncio
 
+from backend.app.ai import grounding
 from backend.app.ai.contracts import GenerationRequest
-from backend.app.ai.grounding import (
-    ResearchAnswer,
-    ResearchOutputError,
-    evidence_content_from_request,
-    parse_research_answer,
-)
 from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
 
 
@@ -32,14 +27,14 @@ async def generate_research_answer(
     *,
     timeout: float,
     max_retries: int,
-) -> ResearchAnswer:
+) -> grounding.ResearchAnswer:
     """Generate a validated answer with a bounded retry budget and enforced timeout."""
     if not 1.0 <= timeout <= 300.0:
         raise ValueError("AI timeout must be between 1 and 300 seconds.")
     if not 0 <= max_retries <= 5:
         raise ValueError("AI retry count must be between 0 and 5.")
 
-    evidence_by_id = evidence_content_from_request(request)
+    evidence_by_id = grounding.evidence_content_from_request(request)
     current_request = request
     for attempt in range(max_retries + 1):
         try:
@@ -63,8 +58,8 @@ async def generate_research_answer(
             continue
 
         try:
-            return parse_research_answer(response.text, evidence_by_id)
-        except ResearchOutputError:
+            return grounding.parse_research_answer(response.text, evidence_by_id)
+        except grounding.ResearchOutputError:
             if attempt >= max_retries:
                 raise
             current_request = current_request.model_copy(
@@ -73,4 +68,4 @@ async def generate_research_answer(
                 }
             )
 
-    raise ResearchOutputError("retry_budget_exhausted")
+    raise grounding.ResearchOutputError("retry_budget_exhausted")
