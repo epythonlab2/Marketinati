@@ -1,5 +1,4 @@
 import asyncio
-import json
 import threading
 import time
 import urllib.error
@@ -226,3 +225,26 @@ def test_provider_factory_rejects_unsupported_provider() -> None:
         create_ai_provider(settings)
 
     assert error.value.category is AIErrorCategory.INVALID_REQUEST
+
+
+def test_provider_factory_rejects_non_loopback_ollama_endpoint() -> None:
+    settings = Settings(
+        _env_file=None,
+        AI_PROVIDER="ollama",
+        AI_BASE_URL="http://example.com:11434",
+    )
+
+    with pytest.raises(AIProviderError) as error:
+        create_ai_provider(settings)
+
+    assert error.value.category is AIErrorCategory.INVALID_REQUEST
+
+
+def test_ollama_rejects_invalid_timeout_without_network_access() -> None:
+    provider = FakeOllamaProvider()
+
+    with pytest.raises(AIProviderError) as error:
+        asyncio.run(provider.generate(_request(), timeout=0))
+
+    assert error.value.category is AIErrorCategory.INVALID_REQUEST
+    assert provider.payloads == []
