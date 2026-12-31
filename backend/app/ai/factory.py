@@ -16,11 +16,14 @@ def _cached_provider(
 ) -> AIProvider:
     """Reuse one provider instance per configuration to serialize local inference."""
     if provider_name == "ollama":
-        return OllamaProvider(
-            base_url=base_url,
-            model=model,
-            temperature=temperature,
-        )
+        try:
+            return OllamaProvider(
+                base_url=base_url,
+                model=model,
+                temperature=temperature,
+            )
+        except ValueError:
+            raise AIProviderError(AIErrorCategory.INVALID_REQUEST) from None
     raise AIProviderError(AIErrorCategory.INVALID_REQUEST)
 
 
