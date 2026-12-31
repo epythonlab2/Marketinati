@@ -38,15 +38,19 @@ class OllamaMemorySampler:
         self.error: str | None = None
         self._stop_event = threading.Event()
         self._thread = threading.Thread(target=self._sample_loop, daemon=True)
+        self._stopped = False
 
     def start(self) -> None:
         self._sample_once()
         self._thread.start()
 
     def stop(self) -> None:
+        if self._stopped:
+            return
         self._stop_event.set()
         self._thread.join()
         self._sample_once()
+        self._stopped = True
 
     def _sample_once(self) -> None:
         try:
@@ -58,9 +62,8 @@ class OllamaMemorySampler:
             self.error = type(exc).__name__
 
     def _sample_loop(self) -> None:
-        while not self._stop_event.is_set():
+        while not self._stop_event.wait(self.interval_seconds):
             self._sample_once()
-            self._stop_event.wait(self.interval_seconds)
 
 
 def sample_ollama_rss_bytes() -> int:
@@ -151,6 +154,7 @@ def parse_response_metrics(
     peak_rss_bytes: int,
 ) -> dict[str, typing.Any]:
     """Normalize Ollama timing and token counters into seconds and throughput."""
+
     def duration(key: str) -> float | None:
         value = response.get(key)
         if not isinstance(value, int | float):
@@ -209,9 +213,7 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
     summaries = []
     for profile_id, mode in keys:
         selected = [
-            item
-            for item in trials
-            if item["profile_id"] == profile_id and item["mode"] == mode
+            item for item in trials if item["profile_id"] == profile_id and item["mode"] == mode
         ]
         successful = [item for item in selected if "error" not in item]
         walls = [float(item["wall_seconds"]) for item in successful]
@@ -234,13 +236,9 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
                 "median_wall_seconds": (
                     median(walls) if not walls else round(median(walls) or 0, 4)
                 ),
-                "p95_wall_seconds": (
-                    None if not walls else round(percentile(walls, 0.95) or 0, 4)
-                ),
+                "p95_wall_seconds": (None if not walls else round(percentile(walls, 0.95) or 0, 4)),
                 "median_output_tokens_per_second": (
-                    None
-                    if not throughputs
-                    else round(median(throughputs) or 0, 3)
+                    None if not throughputs else round(median(throughputs) or 0, 3)
                 ),
                 "peak_ollama_rss_mib": None if not memories else max(memories),
             }
@@ -258,15 +256,8 @@ def resource_measurement_pass(
 def cpu_only_status(ollama_ps: str, model: str) -> bool:
     """Confirm the selected model is loaded and its processor column says CPU."""
     model_base = model.split(":", maxsplit=1)[0]
-    rows = [
-        line
-        for line in ollama_ps.splitlines()[1:]
-        if model in line or model_base in line
-    ]
-    return bool(rows) and all(
-        "CPU" in line.upper() and "GPU" not in line.upper()
-        for line in rows
-    )
+    rows = [line for line in ollama_ps.splitlines()[1:] if model in line or model_base in line]
+    return bool(rows) and all("CPU" in line.upper() and "GPU" not in line.upper() for line in rows)
 
 
 def read_hardware_info() -> dict[str, typing.Any]:
@@ -367,6 +358,7 @@ def run_trial(
             timeout=timeout,
         )
         wall_seconds = time.perf_counter() - started
+        sampler.stop()
         result = parse_response_metrics(
             response,
             wall_seconds=wall_seconds,
@@ -378,11 +370,13 @@ def run_trial(
         return result
     except (OSError, ValueError, TimeoutError, urllib.error.URLError) as exc:
         wall_seconds = time.perf_counter() - started
+        sampler.stop()
         return {
             "profile_id": profile["id"],
             "mode": mode,
             "wall_seconds": round(wall_seconds, 4),
             "peak_ollama_rss_mib": round(sampler.peak_rss_bytes / MEBIBYTE, 2),
+            "memory_sampling_error": sampler.error,
             "error": f"{type(exc).__name__}: {str(exc)[:400]}",
         }
     finally:
@@ -501,9 +495,7 @@ def main() -> int:
         for item in trials
     )
     cpu_only_pass = all(item["cpu_only"] for item in cpu_checks)
-    resource_pass = resource_measurement_pass(
-        max_peak, args.max_rss_mib, resource_exceeded
-    )
+    resource_pass = resource_measurement_pass(max_peak, args.max_rss_mib, resource_exceeded)
     report = {
         "schema_version": 1,
         "started_at": datetime.datetime.now(datetime.UTC).isoformat(),

@@ -68,11 +68,7 @@ def test_prompt_builder_rejects_duplicate_evidence_ids() -> None:
 def test_research_answer_requires_evidence_for_facts_and_uncertainty_for_inference() -> None:
     with pytest.raises(ValidationError):
         ResearchAnswer.model_validate(
-            {
-                "claims": [
-                    {"text": "A fact.", "claim_type": "fact", "evidence_ids": []}
-                ]
-            }
+            {"claims": [{"text": "A fact.", "claim_type": "fact", "evidence_ids": []}]}
         )
     with pytest.raises(ValidationError):
         ResearchAnswer.model_validate(
@@ -101,9 +97,7 @@ def test_parser_rejects_unknown_evidence_ids_and_extra_fields() -> None:
                     "text": "A supported fact.",
                     "claim_type": "fact",
                     "evidence_ids": ["EV-1"],
-                    "evidence_quotes": [
-                        {"evidence_id": "EV-1", "quote": "9 of 15 respondents."}
-                    ],
+                    "evidence_quotes": [{"evidence_id": "EV-1", "quote": "9 of 15 respondents."}],
                     "uncertainty": "",
                     "unapproved_field": True,
                 }

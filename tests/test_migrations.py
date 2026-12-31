@@ -11,7 +11,7 @@ def test_alembic_has_one_initial_head() -> None:
     assert script.get_heads() == ["0006_wikidata_fetch_attempts"]
     revision = script.get_revision("0005_source_fetch_attempts")
     assert revision is not None
-    assert revision.down_revision == "0004_research_run_reproducibility"
+    assert revision.down_revision == "0004_run_reproducibility"
 
 
 def test_initial_migration_covers_all_core_tables() -> None:
@@ -41,7 +41,7 @@ def test_source_fetch_attempt_migration_adds_audit_table() -> None:
     revision = script.get_revision("0005_source_fetch_attempts")
 
     assert revision is not None
-    assert revision.down_revision == "0004_research_run_reproducibility"
+    assert revision.down_revision == "0004_run_reproducibility"
     migration_source = Path(revision.path).read_text(encoding="utf-8")
     assert '"source_fetch_attempts"' in migration_source
     assert "ck_source_fetch_attempts_status" in migration_source
@@ -83,7 +83,7 @@ def test_research_run_recovery_migration_adds_execution_guards() -> None:
 def test_reproducibility_migration_remains_in_history() -> None:
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
-    revision = script.get_revision("0004_research_run_reproducibility")
+    revision = script.get_revision("0004_run_reproducibility")
 
     assert revision is not None
     assert revision.down_revision == "0003_user_provided_evidence"
