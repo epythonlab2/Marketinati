@@ -30,8 +30,12 @@ class Settings(BaseSettings):
         repr=False,
         exclude=True,
     )
-    ai_timeout: float = Field(default=60.0, ge=1.0, le=300.0, validation_alias="AI_TIMEOUT")
-    ai_max_retries: int = Field(default=2, ge=0, le=5, validation_alias="AI_MAX_RETRIES")
+    ai_timeout: float = Field(
+        default=60.0, ge=1.0, le=300.0, validation_alias="AI_TIMEOUT"
+    )
+    ai_max_retries: int = Field(
+        default=2, ge=0, le=5, validation_alias="AI_MAX_RETRIES"
+    )
     ai_temperature: float = Field(
         default=0.2, ge=0.0, le=2.0, validation_alias="AI_TEMPERATURE"
     )
@@ -49,7 +53,8 @@ class Settings(BaseSettings):
     def validate_ai_provider(cls, value: str) -> str:
         """Normalize provider identifiers to a conservative lowercase slug."""
         normalized = value.strip().lower()
-        if not normalized or not normalized.replace("-", "").replace("_", "").isalnum():
+        identifier = normalized.replace("-", "").replace("_", "")
+        if not identifier or not identifier.isalnum():
             raise ValueError("AI_PROVIDER must be a non-empty provider identifier.")
         return normalized
 
@@ -80,7 +85,9 @@ class Settings(BaseSettings):
             or parsed.query
             or parsed.fragment
         ):
-            raise ValueError("AI_BASE_URL must be an HTTP(S) URL without credentials or query data.")
+            raise ValueError(
+                "AI_BASE_URL must be an HTTP(S) URL without credentials or query data."
+            )
         return normalized.rstrip("/")
 
 
