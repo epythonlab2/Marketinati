@@ -13,6 +13,7 @@ def _cached_provider(
     base_url: str,
     model: str | None,
     temperature: float,
+    context_size: int,
 ) -> AIProvider:
     """Reuse one provider instance per configuration to serialize local inference."""
     if provider_name == "ollama":
@@ -21,6 +22,7 @@ def _cached_provider(
                 base_url=base_url,
                 model=model,
                 temperature=temperature,
+                context_size=context_size,
             )
         except ValueError:
             raise AIProviderError(AIErrorCategory.INVALID_REQUEST) from None
@@ -34,4 +36,5 @@ def create_ai_provider(settings: Settings) -> AIProvider:
         settings.ai_base_url,
         settings.ai_model,
         settings.ai_temperature,
+        settings.ai_context_size,
     )
