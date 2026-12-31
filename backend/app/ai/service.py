@@ -9,9 +9,9 @@ import backend.app.ai.provider as ai_provider
 
 _RETRYABLE_PROVIDER_ERRORS = {
     ai_provider.AIErrorCategory.UNAVAILABLE,
-    AIErrorCategory.TIMEOUT,
-    AIErrorCategory.RATE_LIMITED,
-    AIErrorCategory.PROVIDER_ERROR,
+    ai_provider.AIErrorCategory.TIMEOUT,
+    ai_provider.AIErrorCategory.RATE_LIMITED,
+    ai_provider.AIErrorCategory.PROVIDER_ERROR,
 }
 _VALIDATION_FEEDBACK = (
     "VALIDATION FEEDBACK: The previous response failed the required JSON "
@@ -43,16 +43,16 @@ async def generate_research_answer(
                 timeout=timeout,
             )
         except TimeoutError:
-            error = ai_provider.AIProviderError(AIErrorCategory.TIMEOUT)
+            error = ai_provider.AIProviderError(ai_provider.AIErrorCategory.TIMEOUT)
             if attempt >= max_retries:
                 raise error from None
             continue
-        except ai_provider.AIProviderError as error
+        except ai_provider.AIProviderError as error:
             if error.category not in _RETRYABLE_PROVIDER_ERRORS or attempt >= max_retries:
                 raise
             continue
         except Exception:
-            error = AIProviderError(AIErrorCategory.PROVIDER_ERROR)
+            error = ai_provider.AIProviderError(ai_provider.AIErrorCategory.PROVIDER_ERROR)
             if attempt >= max_retries:
                 raise error from None
             continue
@@ -62,10 +62,11 @@ async def generate_research_answer(
         except grounding.ResearchOutputError:
             if attempt >= max_retries:
                 raise
+            corrected_prompt = f"{request.user_prompt}\n\n{_VALIDATION_FEEDBACK}"
+            if len(corrected_prompt) > 100_000:
+                raise grounding.ResearchOutputError("retry_prompt_too_large")
             current_request = current_request.model_copy(
-                update={
-                    "user_prompt": f"{request.user_prompt}\n\n{_VALIDATION_FEEDBACK}",
-                }
+                update={"user_prompt": corrected_prompt}
             )
 
     raise grounding.ResearchOutputError("retry_budget_exhausted")
