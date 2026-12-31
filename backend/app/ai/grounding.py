@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from backend.app.ai.contracts import GenerationRequest
 
-
 PROMPT_VERSION = "marketinati.research.v1"
 SYSTEM_PROMPT = """You are Marketinati's evidence-grounded market research analyst.
 Return only a JSON object that conforms to the supplied response schema.
