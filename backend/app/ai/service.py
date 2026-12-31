@@ -6,7 +6,6 @@ import backend.app.ai.contracts as contracts
 import backend.app.ai.grounding as grounding
 import backend.app.ai.provider as ai_provider
 
-
 _RETRYABLE_PROVIDER_ERRORS = {
     ai_provider.AIErrorCategory.UNAVAILABLE,
     ai_provider.AIErrorCategory.TIMEOUT,
