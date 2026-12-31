@@ -4,10 +4,10 @@ import asyncio
 
 from backend.app.ai.contracts import GenerationRequest
 from backend.app.ai.grounding import (
-    ResearchAnswer,
-    ResearchOutputError,
     evidence_content_from_request,
     parse_research_answer,
+    ResearchAnswer,
+    ResearchOutputError,
 )
 from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
 
