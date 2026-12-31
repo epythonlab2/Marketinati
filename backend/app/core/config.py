@@ -23,27 +23,17 @@ class Settings(BaseSettings):
         default="ollama", min_length=1, max_length=40, validation_alias="AI_PROVIDER"
     )
     ai_model: str | None = Field(default=None, validation_alias="AI_MODEL")
-    ai_base_url: str = Field(
-        default="http://127.0.0.1:11434", validation_alias="AI_BASE_URL"
-    )
+    ai_base_url: str = Field(default="http://127.0.0.1:11434", validation_alias="AI_BASE_URL")
     ai_api_key: SecretStr | None = Field(
         default=None,
         validation_alias="AI_API_KEY",
         repr=False,
         exclude=True,
     )
-    ai_timeout: float = Field(
-        default=60.0, ge=1.0, le=300.0, validation_alias="AI_TIMEOUT"
-    )
-    ai_max_retries: int = Field(
-        default=2, ge=0, le=5, validation_alias="AI_MAX_RETRIES"
-    )
-    ai_context_size: int = Field(
-        default=4096, ge=256, le=8192, validation_alias="AI_CONTEXT_SIZE"
-    )
-    ai_temperature: float = Field(
-        default=0.2, ge=0.0, le=2.0, validation_alias="AI_TEMPERATURE"
-    )
+    ai_timeout: float = Field(default=60.0, ge=1.0, le=300.0, validation_alias="AI_TIMEOUT")
+    ai_max_retries: int = Field(default=2, ge=0, le=5, validation_alias="AI_MAX_RETRIES")
+    ai_context_size: int = Field(default=4096, ge=256, le=8192, validation_alias="AI_CONTEXT_SIZE")
+    ai_temperature: float = Field(default=0.2, ge=0.0, le=2.0, validation_alias="AI_TEMPERATURE")
 
     @field_validator("database_url")
     @classmethod

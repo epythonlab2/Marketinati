@@ -28,9 +28,7 @@ def test_build_profile_prompt_creates_deterministic_synthetic_evidence() -> None
     assert len(first) >= 40 * 4
     assert payload["question"] == "Summarize the evidence."
     assert payload["evidence"]
-    assert len({item["evidence_id"] for item in payload["evidence"]}) == len(
-        payload["evidence"]
-    )
+    assert len({item["evidence_id"] for item in payload["evidence"]}) == len(payload["evidence"])
 
 
 def test_parse_response_metrics_converts_durations_and_throughput() -> None:
@@ -107,17 +105,25 @@ def test_benchmark_memory_sampler_takes_immediate_and_final_samples(monkeypatch)
     from scripts.ai import benchmark_ollama
 
     samples = iter([100, 250, 150])
+    sample_calls = []
+
+    def sample():
+        sample_calls.append(True)
+        return next(samples)
+
     monkeypatch.setattr(
         benchmark_ollama,
         "sample_ollama_rss_bytes",
-        lambda: next(samples),
+        sample,
     )
     sampler = benchmark_ollama.OllamaMemorySampler(interval_seconds=10)
 
     sampler.start()
     sampler.stop()
+    sampler.stop()
 
     assert sampler.peak_rss_bytes == 250
+    assert len(sample_calls) == 2
 
 
 def test_resource_acceptance_requires_a_real_measurement_within_limit() -> None:

@@ -64,8 +64,6 @@ async def generate_research_answer(
             corrected_prompt = f"{request.user_prompt}\n\n{_VALIDATION_FEEDBACK}"
             if len(corrected_prompt) > 100_000:
                 raise grounding.ResearchOutputError("retry_prompt_too_large")
-            current_request = current_request.model_copy(
-                update={"user_prompt": corrected_prompt}
-            )
+            current_request = current_request.model_copy(update={"user_prompt": corrected_prompt})
 
     raise grounding.ResearchOutputError("retry_budget_exhausted")

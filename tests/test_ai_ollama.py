@@ -106,15 +106,9 @@ def test_ollama_rejects_non_loopback_or_credentialed_urls(value: str) -> None:
 
 
 def test_ollama_accepts_loopback_hosts() -> None:
-    assert validate_ollama_base_url("http://127.0.0.1:11434/") == (
-        "http://127.0.0.1:11434"
-    )
-    assert validate_ollama_base_url("http://localhost:11434") == (
-        "http://localhost:11434"
-    )
-    assert validate_ollama_base_url("http://[::1]:11434") == (
-        "http://[::1]:11434"
-    )
+    assert validate_ollama_base_url("http://127.0.0.1:11434/") == ("http://127.0.0.1:11434")
+    assert validate_ollama_base_url("http://localhost:11434") == ("http://localhost:11434")
+    assert validate_ollama_base_url("http://[::1]:11434") == ("http://[::1]:11434")
 
 
 @pytest.mark.parametrize(

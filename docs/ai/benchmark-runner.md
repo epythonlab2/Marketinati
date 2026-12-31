@@ -27,7 +27,7 @@ From the repository root:
 uv sync --all-groups
 uv run python scripts/ai/benchmark_ollama.py \
   --model approved-model:tag \
-  --context-size 4096 \
+  --context-size 8192 \
   --cold-runs 3 \
   --warm-runs 5 \
   --timeout 300 \

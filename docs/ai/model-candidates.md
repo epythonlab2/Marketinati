@@ -11,7 +11,7 @@ This is a benchmark shortlist, not a model selection. No model has been download
 | qwen3.5:2b | 2.7-3.1 GB | Verify the exact tag license before use | Smaller fallback candidate if the 4B options exceed the resource or latency budget. |
 | llama3.2:3b | 2.0 GB | Meta Llama 3.2 Community License | Optional comparison only after confirming that the license terms fit the intended use. |
 
-Published package size is not runtime memory usage. Context KV cache, runtime allocations, model loading, and the Ollama server add memory. All candidates must be measured with the same 4,096-token context and the 8 GiB process-tree RSS ceiling.
+Published package size is not runtime memory usage. Context KV cache, runtime allocations, model loading, and the Ollama server add memory. All candidates must be measured with the same 8,192-token context and the 8 GiB process-tree RSS ceiling.
 
 ## Deferred or excluded candidates
 
