@@ -51,9 +51,7 @@ def test_unknown_or_ambiguous_permission_needs_review(
     permission: PermissionStatus,
     reason_code: str,
 ) -> None:
-    result = evaluate_source_eligibility(
-        public_metadata(permission_status=permission)
-    )
+    result = evaluate_source_eligibility(public_metadata(permission_status=permission))
 
     assert result.status == EligibilityStatus.NEEDS_REVIEW
     assert reason_code in {reason.code for reason in result.reasons}
@@ -72,9 +70,7 @@ def test_unsupported_access_method_is_ineligible() -> None:
     result = evaluate_source_eligibility(public_metadata(access_method="browser_plugin"))
 
     assert result.status == EligibilityStatus.INELIGIBLE
-    assert "unsupported_access_method" in {
-        reason.code for reason in result.reasons
-    }
+    assert "unsupported_access_method" in {reason.code for reason in result.reasons}
 
 
 def test_declared_use_restrictions_require_review() -> None:
@@ -83,9 +79,7 @@ def test_declared_use_restrictions_require_review() -> None:
     )
 
     assert result.status == EligibilityStatus.NEEDS_REVIEW
-    assert "restrictions_require_review" in {
-        reason.code for reason in result.reasons
-    }
+    assert "restrictions_require_review" in {reason.code for reason in result.reasons}
 
 
 def test_missing_geographic_and_language_coverage_needs_review() -> None:
@@ -116,9 +110,7 @@ def test_geographic_or_language_mismatch_is_ineligible() -> None:
 
 
 def test_missing_publisher_and_canonical_location_need_review() -> None:
-    result = evaluate_source_eligibility(
-        public_metadata(publisher=None, canonical_location=None)
-    )
+    result = evaluate_source_eligibility(public_metadata(publisher=None, canonical_location=None))
 
     codes = {reason.code for reason in result.reasons}
     assert result.status == EligibilityStatus.NEEDS_REVIEW

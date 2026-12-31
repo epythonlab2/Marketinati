@@ -23,6 +23,7 @@ def test_research_output_routes_are_documented():
 
 def test_finding_response_includes_evidence_ids():
     from backend.app.api.research_outputs import _finding_response
+
     evidence_id = uuid4()
     now = datetime.now(UTC)
     record = SimpleNamespace(

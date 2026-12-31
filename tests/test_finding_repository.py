@@ -110,12 +110,12 @@ def test_create_finding_rejects_invalid_values(overrides: dict[str, object], mes
 
 def test_get_finding_validates_id_and_returns_result() -> None:
     finding = Mock(spec=Finding)
-    session = SimpleNamespace(get=AsyncMock(return_value=finding))
+    session = SimpleNamespace(scalar=AsyncMock(return_value=finding))
 
     async def exercise() -> None:
         finding_id = uuid4()
         assert await get_finding(session, finding_id) is finding
-        session.get.assert_awaited_once_with(Finding, finding_id)
+        session.scalar.assert_awaited_once()
 
     asyncio.run(exercise())
 

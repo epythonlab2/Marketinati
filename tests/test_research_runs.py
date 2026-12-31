@@ -189,7 +189,6 @@ def test_restart_recovery_also_requeues_interrupted_partial_runs() -> None:
     assert run.recovery_metadata["recovery_count"] == 1
 
 
-
 def test_retry_preserves_original_reproducibility_snapshot() -> None:
     snapshot = {
         "schema_version": 1,

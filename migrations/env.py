@@ -4,7 +4,7 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import String, pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from backend.app.core.config import get_settings
@@ -38,6 +38,7 @@ def run_migrations_offline() -> None:
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
         compare_server_default=True,
+        version_table_column_type=String(length=128),
     )
 
     with context.begin_transaction():
@@ -51,6 +52,7 @@ def do_run_migrations(connection) -> None:
         target_metadata=target_metadata,
         compare_type=True,
         compare_server_default=True,
+        version_table_column_type=String(length=128),
     )
 
     with context.begin_transaction():

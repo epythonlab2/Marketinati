@@ -17,19 +17,21 @@ _SECRET_VALUE = re.compile(
 def _is_secret_key(key: str) -> bool:
     normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key).lower()
     parts = set(filter(None, re.split(r"[^a-z0-9]+", normalized)))
-    return bool(
-        parts
-        & {
-            "token",
-            "secret",
-            "password",
-            "credential",
-            "authorization",
-            "auth",
-            "key",
-        }
-    ) or ("api" in parts and "key" in parts) or (
-        "private" in parts and "key" in parts
+    return (
+        bool(
+            parts
+            & {
+                "token",
+                "secret",
+                "password",
+                "credential",
+                "authorization",
+                "auth",
+                "key",
+            }
+        )
+        or ("api" in parts and "key" in parts)
+        or ("private" in parts and "key" in parts)
     )
 
 

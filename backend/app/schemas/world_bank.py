@@ -45,7 +45,9 @@ class WorldBankRetrievalResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     attempt_id: UUID
-    status: Literal["success", "empty", "unavailable", "rate_limited", "invalid", "blocked", "failed"]
+    status: Literal[
+        "success", "empty", "unavailable", "rate_limited", "invalid", "blocked", "failed"
+    ]
     observation_count: int = 0
     evidence_created: int = 0
     evidence_existing: int = 0

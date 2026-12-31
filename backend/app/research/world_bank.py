@@ -35,7 +35,11 @@ class WorldBankRetrievalError(Exception):
     """A safe, classified retrieval failure."""
 
     def __init__(
-        self, code: str, message: str, *, http_status: int | None = None,
+        self,
+        code: str,
+        message: str,
+        *,
+        http_status: int | None = None,
         request_count: int = 0,
     ) -> None:
         super().__init__(message)
@@ -63,8 +67,10 @@ class WorldBankRequest:
             raise ValueError("indicator_code contains unsupported characters.")
         current_year = datetime.now(UTC).year
         if (
-            isinstance(self.start_year, bool) or isinstance(self.end_year, bool)
-            or not isinstance(self.start_year, int) or not isinstance(self.end_year, int)
+            isinstance(self.start_year, bool)
+            or isinstance(self.end_year, bool)
+            or not isinstance(self.start_year, int)
+            or not isinstance(self.end_year, int)
             or not 1 <= self.start_year <= self.end_year <= current_year
         ):
             raise ValueError("Years must be an ordered range from year 1 through the current year.")
@@ -110,7 +116,9 @@ class UrllibTransport:
     def _get_sync(url: str, timeout: float, max_bytes: int) -> HttpResponse:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname != "api.worldbank.org":
-            raise WorldBankRetrievalError("unsafe_destination", "Request destination is not allowed.")
+            raise WorldBankRetrievalError(
+                "unsafe_destination", "Request destination is not allowed."
+            )
         request = Request(
             url,
             headers={"Accept": "application/json", "User-Agent": "Marketinati/0.1"},
@@ -132,31 +140,41 @@ class UrllibTransport:
         except HTTPError as exc:
             if exc.code in {301, 302, 303, 307, 308}:
                 raise WorldBankRetrievalError(
-                    "redirect_rejected", "World Bank API redirects are not followed.", http_status=exc.code
+                    "redirect_rejected",
+                    "World Bank API redirects are not followed.",
+                    http_status=exc.code,
                 ) from exc
             body = exc.read(max_bytes + 1)
             if len(body) > max_bytes:
-                raise WorldBankRetrievalError("response_too_large", "World Bank error response exceeded the size limit.") from exc
+                raise WorldBankRetrievalError(
+                    "response_too_large", "World Bank error response exceeded the size limit."
+                ) from exc
             return HttpResponse(
                 exc.code,
                 {key.lower(): value for key, value in exc.headers.items()},
                 body,
             )
         except URLError as exc:
-            raise WorldBankRetrievalError("network_unavailable", "World Bank API request failed.") from exc
+            raise WorldBankRetrievalError(
+                "network_unavailable", "World Bank API request failed."
+            ) from exc
 
 
 def _approval_for(source: Source) -> dict[str, Any]:
     """Require explicit source, terms, and dataset-level approval before any I/O."""
     if source.source_origin != SourceOrigin.PUBLIC.value or source.terms_reviewed is not True:
-        raise WorldBankRetrievalError("source_not_approved", "Source is not approved for public retrieval.")
+        raise WorldBankRetrievalError(
+            "source_not_approved", "Source is not approved for public retrieval."
+        )
     registry_data = (source.metadata_json or {}).get("registry")
     if not isinstance(registry_data, dict):
         raise WorldBankRetrievalError("source_not_approved", "Source registry metadata is missing.")
     try:
         registry = SourceRegistryMetadata.model_validate(registry_data)
     except Exception as exc:
-        raise WorldBankRetrievalError("source_not_approved", "Source registry metadata is invalid.") from exc
+        raise WorldBankRetrievalError(
+            "source_not_approved", "Source registry metadata is invalid."
+        ) from exc
     if (
         registry.origin != SourceOrigin.PUBLIC
         or registry.access_method != "public_api"
@@ -166,12 +184,16 @@ def _approval_for(source: Source) -> dict[str, Any]:
         or (source.canonical_url or "").rstrip("/") != WORLD_BANK_API_ROOT
         or (source.publisher or "").casefold() != "world bank"
     ):
-        raise WorldBankRetrievalError("source_not_approved", "Source does not match the World Bank API policy.")
+        raise WorldBankRetrievalError(
+            "source_not_approved", "Source does not match the World Bank API policy."
+        )
     if evaluate_source_eligibility(registry).status != EligibilityStatus.ELIGIBLE:
         raise WorldBankRetrievalError("source_not_eligible", "Source eligibility requires review.")
     approval = registry.world_bank_approval
     if approval is None or not approval.approved:
-        raise WorldBankRetrievalError("dataset_not_approved", "Dataset-level retrieval approval is missing.")
+        raise WorldBankRetrievalError(
+            "dataset_not_approved", "Dataset-level retrieval approval is missing."
+        )
     return approval.model_dump(mode="json")
 
 
@@ -185,8 +207,7 @@ def _build_url(request: WorldBankRequest, page: int, dataset_source_id: int) -> 
     ):
         raise ValueError("dataset_source_id must be a positive integer.")
     path = (
-        f"{WORLD_BANK_API_ROOT}/country/{request.country_code}/"
-        f"indicator/{request.indicator_code}"
+        f"{WORLD_BANK_API_ROOT}/country/{request.country_code}/indicator/{request.indicator_code}"
     )
     query = urlencode(
         {
@@ -204,22 +225,31 @@ def _parse_page(body: bytes) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     try:
         payload = json.loads(body)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise WorldBankRetrievalError("malformed_json", "World Bank returned malformed JSON.") from exc
+        raise WorldBankRetrievalError(
+            "malformed_json", "World Bank returned malformed JSON."
+        ) from exc
     if (
-        not isinstance(payload, list) or len(payload) != 2
+        not isinstance(payload, list)
+        or len(payload) != 2
         or not isinstance(payload[0], dict)
         or not isinstance(payload[1], (list, type(None)))
     ):
-        raise WorldBankRetrievalError("malformed_payload", "World Bank response has an unexpected structure.")
+        raise WorldBankRetrievalError(
+            "malformed_payload", "World Bank response has an unexpected structure."
+        )
     metadata = payload[0]
     if not all(
         isinstance(metadata.get(key), int) and not isinstance(metadata.get(key), bool)
         for key in ("page", "pages", "per_page", "total")
     ):
-        raise WorldBankRetrievalError("malformed_metadata", "World Bank pagination metadata is invalid.")
+        raise WorldBankRetrievalError(
+            "malformed_metadata", "World Bank pagination metadata is invalid."
+        )
     observations = payload[1] or []
     if not all(isinstance(item, dict) for item in observations):
-        raise WorldBankRetrievalError("malformed_observations", "World Bank observations are invalid.")
+        raise WorldBankRetrievalError(
+            "malformed_observations", "World Bank observations are invalid."
+        )
     return metadata, observations
 
 
@@ -252,9 +282,13 @@ class WorldBankIndicatorsAdapter:
     async def collect(self, source: Source, request: WorldBankRequest) -> WorldBankCollection:
         approval = _approval_for(source)
         if request.country_code not in approval["country_codes"]:
-            raise WorldBankRetrievalError("geography_not_approved", "Country is outside the approved source coverage.")
+            raise WorldBankRetrievalError(
+                "geography_not_approved", "Country is outside the approved source coverage."
+            )
         if request.indicator_code not in approval["indicator_codes"]:
-            raise WorldBankRetrievalError("indicator_not_approved", "Indicator is not approved for this dataset.")
+            raise WorldBankRetrievalError(
+                "indicator_not_approved", "Indicator is not approved for this dataset."
+            )
 
         collected_at = datetime.now(UTC)
         observations: list[dict[str, Any]] = []
@@ -264,18 +298,24 @@ class WorldBankIndicatorsAdapter:
         request_count = 0
 
         for page in range(1, self.max_pages + 1):
-            response, page_requests = await self._request(_build_url(request, page, approval["dataset_source_id"]))
+            response, page_requests = await self._request(
+                _build_url(request, page, approval["dataset_source_id"])
+            )
             request_count += page_requests
             if response.status in _RETRYABLE_STATUSES:
                 code = "rate_limited" if response.status == 429 else "upstream_unavailable"
                 raise WorldBankRetrievalError(
-                    code, "World Bank API did not complete the request within the retry limit.",
-                    http_status=response.status, request_count=request_count,
+                    code,
+                    "World Bank API did not complete the request within the retry limit.",
+                    http_status=response.status,
+                    request_count=request_count,
                 )
             if response.status < 200 or response.status >= 300:
                 raise WorldBankRetrievalError(
-                    "upstream_error", "World Bank API returned an unsuccessful status.",
-                    http_status=response.status, request_count=request_count,
+                    "upstream_error",
+                    "World Bank API returned an unsuccessful status.",
+                    http_status=response.status,
+                    request_count=request_count,
                 )
             content_type = response.headers.get("content-type", "")
             if content_type and "json" not in content_type.casefold():
@@ -298,7 +338,12 @@ class WorldBankIndicatorsAdapter:
                 or not 1 <= metadata["per_page"] <= PER_PAGE
                 or (metadata["pages"] > 0 and metadata["pages"] < page)
             ):
-                raise WorldBankRetrievalError("malformed_metadata", "World Bank pagination metadata is inconsistent.", request_count=request_count, http_status=response.status)
+                raise WorldBankRetrievalError(
+                    "malformed_metadata",
+                    "World Bank pagination metadata is inconsistent.",
+                    request_count=request_count,
+                    http_status=response.status,
+                )
             if metadata["pages"] == 0 and metadata["total"] != 0:
                 raise WorldBankRetrievalError(
                     "malformed_metadata",
@@ -317,7 +362,12 @@ class WorldBankIndicatorsAdapter:
                     http_status=response.status,
                 )
             if metadata["pages"] > self.max_pages:
-                raise WorldBankRetrievalError("pagination_limit", "World Bank result exceeds the configured page limit.", request_count=request_count, http_status=response.status)
+                raise WorldBankRetrievalError(
+                    "pagination_limit",
+                    "World Bank result exceeds the configured page limit.",
+                    request_count=request_count,
+                    http_status=response.status,
+                )
             if page == 1:
                 pages_to_read = metadata["pages"]
                 expected_total = metadata["total"]
@@ -332,7 +382,11 @@ class WorldBankIndicatorsAdapter:
             if page >= pages_to_read:
                 break
         else:
-            raise WorldBankRetrievalError("pagination_limit", "World Bank pagination limit was reached.", request_count=request_count)
+            raise WorldBankRetrievalError(
+                "pagination_limit",
+                "World Bank pagination limit was reached.",
+                request_count=request_count,
+            )
 
         for item in observations:
             indicator = item.get("indicator")
@@ -355,7 +409,11 @@ class WorldBankIndicatorsAdapter:
                 or not isinstance(value, (int, float))
                 or (isinstance(value, float) and not isfinite(value))
             ):
-                raise WorldBankRetrievalError("invalid_observation", "World Bank returned a non-numeric observation.", request_count=request_count)
+                raise WorldBankRetrievalError(
+                    "invalid_observation",
+                    "World Bank returned a non-numeric observation.",
+                    request_count=request_count,
+                )
 
         return WorldBankCollection(
             observations=tuple(observations),
@@ -375,7 +433,9 @@ class WorldBankIndicatorsAdapter:
             or not parsed.path.startswith("/v2/country/")
             or "/indicator/" not in parsed.path
         ):
-            raise WorldBankRetrievalError("unsafe_destination", "Constructed URL is outside the adapter contract.")
+            raise WorldBankRetrievalError(
+                "unsafe_destination", "Constructed URL is outside the adapter contract."
+            )
         last_error: WorldBankRetrievalError | None = None
         request_count = 0
         for attempt in range(self.max_attempts):
@@ -395,11 +455,17 @@ class WorldBankIndicatorsAdapter:
                 continue
             if len(response.body) > self.max_response_bytes:
                 raise WorldBankRetrievalError(
-                    "response_too_large", "World Bank response exceeded the size limit.",
+                    "response_too_large",
+                    "World Bank response exceeded the size limit.",
                     request_count=request_count,
                 )
             if response.status in {301, 302, 303, 307, 308}:
-                raise WorldBankRetrievalError("redirect_rejected", "World Bank API redirects are not followed.", http_status=response.status, request_count=request_count)
+                raise WorldBankRetrievalError(
+                    "redirect_rejected",
+                    "World Bank API redirects are not followed.",
+                    http_status=response.status,
+                    request_count=request_count,
+                )
             if response.status not in _RETRYABLE_STATUSES or attempt + 1 >= self.max_attempts:
                 return response, request_count
             if response.status == 429:

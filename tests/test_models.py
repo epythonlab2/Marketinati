@@ -25,6 +25,8 @@ def test_all_core_entities_are_registered() -> None:
         "finding_evidence",
         "competitors",
         "reports",
+        "source_fetch_attempts",
+        "wikidata_fetch_attempts",
     }
 
     assert set(Base.metadata.tables) == expected

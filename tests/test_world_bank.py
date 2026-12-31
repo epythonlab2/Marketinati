@@ -167,10 +167,13 @@ def test_ineligible_source_is_blocked_before_network_access():
     assert transport.urls == []
 
 
-@pytest.mark.parametrize(("field", "value"), [
-    ("source_origin", "user_provided"),
-    ("terms_reviewed", False),
-])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("source_origin", "user_provided"),
+        ("terms_reviewed", False),
+    ],
+)
 def test_non_public_or_unreviewed_source_is_blocked(field, value):
     transport = FakeTransport([])
     source = approved_source()
@@ -186,7 +189,11 @@ def test_country_or_indicator_mismatch_is_blocked_before_network():
     with pytest.raises(WorldBankRetrievalError, match="Country"):
         run(adapter.collect(approved_source(), WorldBankRequest("KEN", "SP.POP.TOTL", 2000, 2024)))
     with pytest.raises(WorldBankRetrievalError, match="Indicator"):
-        run(adapter.collect(approved_source(), WorldBankRequest("ETH", "NY.GDP.MKTP.CD", 2000, 2024)))
+        run(
+            adapter.collect(
+                approved_source(), WorldBankRequest("ETH", "NY.GDP.MKTP.CD", 2000, 2024)
+            )
+        )
     assert transport.urls == []
 
 
@@ -209,10 +216,12 @@ def test_empty_result_is_not_converted_to_zero():
 
 
 def test_pagination_reads_only_reported_pages_within_cap():
-    transport = FakeTransport([
-        response([observation(1)], page=1, pages=2, total=2),
-        response([observation(2)], page=2, pages=2, total=2),
-    ])
+    transport = FakeTransport(
+        [
+            response([observation(1)], page=1, pages=2, total=2),
+            response([observation(2)], page=2, pages=2, total=2),
+        ]
+    )
     result = run(WorldBankIndicatorsAdapter(transport).collect(approved_source(), make_request()))
     assert result.pages_read == 2
     assert result.total_records == 2
@@ -225,11 +234,14 @@ def test_pagination_limit_is_enforced():
         run(WorldBankIndicatorsAdapter(transport).collect(approved_source(), make_request()))
 
 
-@pytest.mark.parametrize(("body", "code"), [
-    (b"not-json", "malformed_json"),
-    (b"{}", "malformed_payload"),
-    (json.dumps([{"page": "one", "pages": 1, "total": 1}, []]).encode(), "malformed_metadata"),
-])
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        (b"not-json", "malformed_json"),
+        (b"{}", "malformed_payload"),
+        (json.dumps([{"page": "one", "pages": 1, "total": 1}, []]).encode(), "malformed_metadata"),
+    ],
+)
 def test_malformed_payloads_are_rejected(body, code):
     transport = FakeTransport([HttpResponse(200, {}, body)])
     with pytest.raises(WorldBankRetrievalError) as exc:
@@ -262,10 +274,12 @@ def test_transient_status_is_retried_once_then_succeeds():
 
 
 def test_rate_limit_respects_retry_after_and_returns_after_retry_budget():
-    transport = FakeTransport([
-        HttpResponse(429, {"retry-after": "0"}, b""),
-        HttpResponse(429, {"retry-after": "0"}, b""),
-    ])
+    transport = FakeTransport(
+        [
+            HttpResponse(429, {"retry-after": "0"}, b""),
+            HttpResponse(429, {"retry-after": "0"}, b""),
+        ]
+    )
     with pytest.raises(WorldBankRetrievalError) as exc:
         run(WorldBankIndicatorsAdapter(transport).collect(approved_source(), make_request()))
     assert exc.value.code == "rate_limited"

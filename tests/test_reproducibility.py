@@ -67,9 +67,7 @@ def test_snapshot_rejects_non_json_values_and_non_finite_numbers():
 
 def test_research_run_response_exposes_reproducibility_snapshot():
     assert "reproducibility_snapshot" in ResearchRunResponse.model_fields
-    properties = app.openapi()["components"]["schemas"]["ResearchRunResponse"][
-        "properties"
-    ]
+    properties = app.openapi()["components"]["schemas"]["ResearchRunResponse"]["properties"]
     assert "reproducibility_snapshot" in properties
 
 

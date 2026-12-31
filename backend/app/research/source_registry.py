@@ -20,7 +20,6 @@ from pydantic import (
     model_validator,
 )
 
-
 SUPPORTED_SOURCE_CATEGORIES = {
     "website",
     "news",
@@ -181,9 +180,7 @@ class SourceRegistryMetadata(BaseModel):
     def validate_origin_and_access_method(self) -> Self:
         if self.origin == SourceOrigin.USER_PROVIDED:
             if self.access_method != "user_upload":
-                raise ValueError(
-                    "User-provided material must use the user_upload access method."
-                )
+                raise ValueError("User-provided material must use the user_upload access method.")
             if not self.provenance_notes:
                 raise ValueError("User-provided material requires provenance notes.")
             if self.world_bank_approval is not None:
@@ -226,8 +223,7 @@ def _coverage_matches(required_value: str, coverage: list[str]) -> bool:
 
     normalized_required = required_value.casefold()
     return any(
-        item.casefold() in {"global", "worldwide", "all"}
-        or item.casefold() == normalized_required
+        item.casefold() in {"global", "worldwide", "all"} or item.casefold() == normalized_required
         for item in coverage
     )
 
@@ -266,8 +262,7 @@ def evaluate_source_eligibility(
             EligibilityReason(
                 code="unsupported_access_method",
                 message=(
-                    f"Access method '{metadata.access_method}' is not supported "
-                    "by the registry."
+                    f"Access method '{metadata.access_method}' is not supported by the registry."
                 ),
             )
         )
