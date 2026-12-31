@@ -15,6 +15,7 @@ def test_ai_settings_have_local_defaults_without_model_selection() -> None:
     assert settings.ai_timeout == 60.0
     assert settings.ai_max_retries == 2
     assert settings.ai_temperature == 0.2
+    assert settings.ai_context_size == 4096
 
 
 def test_ai_settings_read_provider_neutral_environment(monkeypatch) -> None:
@@ -24,6 +25,7 @@ def test_ai_settings_read_provider_neutral_environment(monkeypatch) -> None:
     monkeypatch.setenv("AI_TIMEOUT", "30")
     monkeypatch.setenv("AI_MAX_RETRIES", "4")
     monkeypatch.setenv("AI_TEMPERATURE", "0.7")
+    monkeypatch.setenv("AI_CONTEXT_SIZE", "2048")
 
     settings = Settings(_env_file=None)
 
@@ -33,6 +35,7 @@ def test_ai_settings_read_provider_neutral_environment(monkeypatch) -> None:
     assert settings.ai_timeout == 30.0
     assert settings.ai_max_retries == 4
     assert settings.ai_temperature == 0.7
+    assert settings.ai_context_size == 2048
 
 
 @pytest.mark.parametrize(
@@ -44,6 +47,8 @@ def test_ai_settings_read_provider_neutral_environment(monkeypatch) -> None:
         ("AI_MAX_RETRIES", "6"),
         ("AI_TEMPERATURE", "-0.1"),
         ("AI_TEMPERATURE", "2.1"),
+        ("AI_CONTEXT_SIZE", "255"),
+        ("AI_CONTEXT_SIZE", "8193"),
         ("AI_BASE_URL", "file:///tmp/model"),
         ("AI_BASE_URL", "https://user:password@example.test"),
         ("AI_BASE_URL", "https://example.test?token=secret"),
