@@ -12,15 +12,16 @@ ResearchRunStatusValue = Literal["queued", "running", "partial", "completed", "f
 
 
 class ResearchRunCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
     """Request body for starting a research run."""
+
+    model_config = ConfigDict(extra="forbid")
 
     query: str = Field(min_length=1)
     geography: str | None = Field(default=None, max_length=240)
     idempotency_key: str | None = Field(default=None, max_length=128)
     timeout_seconds: int = Field(default=1800, gt=0)
     max_retries: int = Field(default=3, ge=0)
+
     @field_validator("query")
     @classmethod
     def validate_query(cls, value: str) -> str:
