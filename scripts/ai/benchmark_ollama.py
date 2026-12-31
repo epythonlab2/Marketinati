@@ -188,6 +188,17 @@ def percentile(values: list[float], percent: float) -> float | None:
     return ordered[index]
 
 
+def median(values: list[float]) -> float | None:
+    """Return the statistical median for an even or odd number of values."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
+
 def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
     """Summarize successful trial latency and memory by profile and run mode."""
     keys = sorted({(item["profile_id"], item["mode"]) for item in trials})
@@ -217,7 +228,7 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
                 "successful_trials": len(successful),
                 "failed_trials": len(selected) - len(successful),
                 "median_wall_seconds": (
-                    None if not walls else round(percentile(walls, 0.5) or 0, 4)
+                    median(walls) if not walls else round(median(walls) or 0, 4)
                 ),
                 "p95_wall_seconds": (
                     None if not walls else round(percentile(walls, 0.95) or 0, 4)
@@ -225,7 +236,7 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
                 "median_output_tokens_per_second": (
                     None
                     if not throughputs
-                    else round(percentile(throughputs, 0.5) or 0, 3)
+                    else round(median(throughputs) or 0, 3)
                 ),
                 "peak_ollama_rss_mib": None if not memories else max(memories),
             }
