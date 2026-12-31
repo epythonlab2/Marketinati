@@ -40,21 +40,26 @@ class OllamaMemorySampler:
         self._thread = threading.Thread(target=self._sample_loop, daemon=True)
 
     def start(self) -> None:
+        self._sample_once()
         self._thread.start()
 
     def stop(self) -> None:
         self._stop_event.set()
         self._thread.join()
+        self._sample_once()
+
+    def _sample_once(self) -> None:
+        try:
+            self.peak_rss_bytes = max(
+                self.peak_rss_bytes,
+                sample_ollama_rss_bytes(),
+            )
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            self.error = type(exc).__name__
 
     def _sample_loop(self) -> None:
         while not self._stop_event.is_set():
-            try:
-                self.peak_rss_bytes = max(
-                    self.peak_rss_bytes,
-                    sample_ollama_rss_bytes(),
-                )
-            except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                self.error = type(exc).__name__
+            self._sample_once()
             self._stop_event.wait(self.interval_seconds)
 
 
@@ -243,6 +248,13 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
     return summaries
 
 
+def resource_measurement_pass(
+    peak_rss_mib: float, limit_mib: float, resource_exceeded: bool
+) -> bool:
+    """Require a real positive RSS measurement within the configured ceiling."""
+    return not resource_exceeded and 0 < peak_rss_mib <= limit_mib
+
+
 def cpu_only_status(ollama_ps: str, model: str) -> bool:
     """Confirm the selected model is loaded and its processor column says CPU."""
     model_base = model.split(":", maxsplit=1)[0]
@@ -387,7 +399,7 @@ def parse_args() -> argparse.Namespace:
         default="http://127.0.0.1:11434",
         help="Local loopback Ollama API URL.",
     )
-    parser.add_argument("--context-size", type=int, default=4096)
+    parser.add_argument("--context-size", type=int, default=8192)
     parser.add_argument("--cold-runs", type=int, default=3)
     parser.add_argument("--warm-runs", type=int, default=5)
     parser.add_argument("--timeout", type=float, default=300)
@@ -483,10 +495,15 @@ def main() -> int:
         default=0,
     )
     has_errors = any(
-        "error" in item or item.get("memory_sampling_error") for item in trials
+        "error" in item
+        or item.get("memory_sampling_error")
+        or float(item.get("peak_ollama_rss_mib", 0)) <= 0
+        for item in trials
     )
     cpu_only_pass = all(item["cpu_only"] for item in cpu_checks)
-    resource_pass = not resource_exceeded and max_peak <= args.max_rss_mib
+    resource_pass = resource_measurement_pass(
+        max_peak, args.max_rss_mib, resource_exceeded
+    )
     report = {
         "schema_version": 1,
         "started_at": datetime.datetime.now(datetime.UTC).isoformat(),
