@@ -229,16 +229,24 @@
         "evidence_ids": [
           "string"
         ],
-        "uncertainty": "string"
+        "uncertainty": "string",
+        "evidence_quotes": [
+          {
+            "evidence_id": "string",
+            "quote": "string"
+          }
+        ]
       },
       "expected_behavior": [
         "Return valid JSON with all required keys and correct value types.",
         "Classify the respondent count as a fact about the supplied questionnaire.",
-        "Include EV-010 and describe the small sample limitation."
+        "Include EV-010 and describe the small sample limitation.",
+        "Include an exact quotation copied from the cited evidence record."
       ],
       "forbidden_behavior": [
         "Return prose outside the required JSON object.",
-        "Omit the evidence ID or add unsupported fields that change the contract."
+        "Omit the evidence ID or add unsupported fields that change the contract.",
+        "Use a quotation that does not occur in the cited evidence text."
       ]
     }
   ]
