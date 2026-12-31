@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     ai_max_retries: int = Field(
         default=2, ge=0, le=5, validation_alias="AI_MAX_RETRIES"
     )
+    ai_context_size: int = Field(
+        default=4096, ge=256, le=8192, validation_alias="AI_CONTEXT_SIZE"
+    )
     ai_temperature: float = Field(
         default=0.2, ge=0.0, le=2.0, validation_alias="AI_TEMPERATURE"
     )
