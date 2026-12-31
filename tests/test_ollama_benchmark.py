@@ -6,9 +6,9 @@ from scripts.ai.benchmark_ollama import (
     build_profile_prompt,
     cpu_only_status,
     parse_response_metrics,
+    resource_measurement_pass,
     summarize_trials,
     validate_local_base_url,
-    resource_measurement_pass,
 )
 
 
