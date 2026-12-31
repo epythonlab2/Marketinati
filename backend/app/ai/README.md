@@ -34,4 +34,6 @@ See [the grounding safeguards](../../../docs/ai/grounding-safeguards.md) for the
 
 ## Local Ollama adapter
 
-Use `create_ai_provider(settings)` from `factory.py`; it lazily returns a cached provider instance and does not contact Ollama during construction. The Ollama adapter accepts only loopback URLs, sends non-streaming requests, forwards structured-output schemas, normalizes token usage, and serializes inference calls on the provider instance. It never downloads models or sends API keys. `AI_MODEL` stays unset until the target-machine benchmark is reviewed. `AI_CONTEXT_SIZE` defaults to 4096 and is bounded to 256-8192 tokens.
+Use `create_ai_provider(settings)` from `factory.py`; it lazily returns a cached provider instance and does not contact Ollama during construction. The Ollama adapter accepts only loopback URLs, sends non-streaming requests, forwards structured-output schemas, normalizes token usage, and serializes inference calls on the provider instance. It never downloads models or sends API keys.
+
+`AI_MODEL` stays unset until the target-machine benchmark is reviewed. `AI_CONTEXT_SIZE` defaults to 4096 and is bounded to 256-8192 tokens. Research-run metadata is populated from server settings; clients cannot override provider/model fields, and API keys or base URLs are excluded from the snapshot.
