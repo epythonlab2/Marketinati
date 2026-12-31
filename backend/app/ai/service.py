@@ -2,13 +2,13 @@
 
 import asyncio
 
-from backend.app.ai import grounding
-from backend.app.ai.contracts import GenerationRequest
-from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
+import backend.app.ai.contracts as contracts
+import backend.app.ai.grounding as grounding
+import backend.app.ai.provider as ai_provider
 
 
 _RETRYABLE_PROVIDER_ERRORS = {
-    AIErrorCategory.UNAVAILABLE,
+    ai_provider.AIErrorCategory.UNAVAILABLE,
     AIErrorCategory.TIMEOUT,
     AIErrorCategory.RATE_LIMITED,
     AIErrorCategory.PROVIDER_ERROR,
@@ -22,8 +22,8 @@ _VALIDATION_FEEDBACK = (
 
 
 async def generate_research_answer(
-    provider: AIProvider,
-    request: GenerationRequest,
+    provider: ai_provider.AIProvider,
+    request: contracts.GenerationRequest,
     *,
     timeout: float,
     max_retries: int,
@@ -43,11 +43,11 @@ async def generate_research_answer(
                 timeout=timeout,
             )
         except TimeoutError:
-            error = AIProviderError(AIErrorCategory.TIMEOUT)
+            error = ai_provider.AIProviderError(AIErrorCategory.TIMEOUT)
             if attempt >= max_retries:
                 raise error from None
             continue
-        except AIProviderError as error:
+        except ai_provider.AIProviderError as error
             if error.category not in _RETRYABLE_PROVIDER_ERRORS or attempt >= max_retries:
                 raise
             continue
