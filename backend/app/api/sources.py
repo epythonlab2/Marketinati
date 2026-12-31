@@ -76,6 +76,9 @@ async def create_source_endpoint(
                     "eligibility": eligibility.model_dump(mode="json"),
                     "retrieval_performed": False,
                 },
+                terms_reviewed=bool(
+                    metadata.world_bank_approval and metadata.world_bank_approval.approved
+                ),
             )
     except ValueError as exc:
         raise AppError(422, "invalid_source", str(exc)) from exc

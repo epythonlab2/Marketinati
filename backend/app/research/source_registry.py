@@ -6,8 +6,11 @@ verify external content, and an eligible result is not retrieval authorization.
 
 from __future__ import annotations
 
+import re
+from datetime import datetime
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
+from urllib.parse import urlparse
 
 from pydantic import (
     BaseModel,
@@ -71,6 +74,55 @@ class EligibilityStatus(StrEnum):
     NEEDS_REVIEW = "needs-review"
 
 
+class WorldBankRetrievalApproval(BaseModel):
+    """Explicit dataset-level approval for the fixed World Bank Indicators adapter."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    adapter_id: Literal["world_bank_indicators_v2"]
+    approved: bool
+    dataset_name: str = Field(min_length=1, max_length=200)
+    dataset_source_id: int = Field(ge=1, strict=True)
+    country_codes: list[str] = Field(min_length=1, max_length=50)
+    indicator_codes: list[str] = Field(min_length=1, max_length=100)
+    license_identifier: str = Field(min_length=1, max_length=120)
+    license_url: str = Field(min_length=1, max_length=500)
+    attribution: str = Field(min_length=1, max_length=500)
+    verified_at: datetime
+
+    @field_validator("country_codes")
+    @classmethod
+    def validate_country_codes(cls, values: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(value.strip().upper() for value in values))
+        if not cleaned or any(not re.fullmatch(r"[A-Z]{3}", value) for value in cleaned):
+            raise ValueError("World Bank country codes must be ISO 3166-1 alpha-3 codes.")
+        return cleaned
+
+    @field_validator("indicator_codes")
+    @classmethod
+    def validate_indicator_codes(cls, values: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(value.strip().upper() for value in values))
+        pattern = r"[A-Z0-9]{1,12}(?:\.[A-Z0-9]{1,12}){0,8}"
+        if not cleaned or any(not re.fullmatch(pattern, value) for value in cleaned):
+            raise ValueError("World Bank indicator codes contain unsupported characters.")
+        return cleaned
+
+    @field_validator("license_url")
+    @classmethod
+    def validate_license_url(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("license_url must be an HTTPS URL.")
+        return value
+
+    @field_validator("verified_at")
+    @classmethod
+    def require_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("verified_at must include a timezone.")
+        return value
+
+
 class SourceRegistryMetadata(BaseModel):
     """Structured metadata required to register and assess a source."""
 
@@ -91,6 +143,7 @@ class SourceRegistryMetadata(BaseModel):
     reliability_notes: str | None = None
     limitations: list[str] = Field(default_factory=list)
     provenance_notes: str | None = None
+    world_bank_approval: WorldBankRetrievalApproval | None = None
 
     @field_validator("category")
     @classmethod
@@ -133,6 +186,8 @@ class SourceRegistryMetadata(BaseModel):
                 )
             if not self.provenance_notes:
                 raise ValueError("User-provided material requires provenance notes.")
+            if self.world_bank_approval is not None:
+                raise ValueError("User-provided material cannot authorize public retrieval.")
         elif self.access_method == "user_upload":
             raise ValueError("Public sources cannot use the user_upload access method.")
 

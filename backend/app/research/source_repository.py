@@ -50,6 +50,7 @@ async def create_source(
     publisher: str | None = None,
     source_type: str = "website",
     metadata_json: Mapping[str, Any] | None = None,
+    terms_reviewed: bool = False,
 ) -> Source:
     """Add and flush a source without committing the caller's transaction."""
     _validate_uuid(project_id, "project_id")
@@ -69,6 +70,8 @@ async def create_source(
         raise ValueError("source_type is not supported by the source model.")
     if metadata_json is not None and not isinstance(metadata_json, Mapping):
         raise ValueError("metadata_json must be a mapping.")
+    if not isinstance(terms_reviewed, bool):
+        raise ValueError("terms_reviewed must be a boolean.")
 
     source = Source(
         project_id=project_id,
@@ -78,6 +81,7 @@ async def create_source(
         source_type=source_type,
         fetch_status="pending",
         metadata_json=dict(metadata_json or {}),
+        terms_reviewed=terms_reviewed,
     )
     session.add(source)
     await session.flush()

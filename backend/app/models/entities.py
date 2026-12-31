@@ -193,6 +193,49 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
 
 
+
+class SourceFetchAttempt(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Auditable outcome for one bounded source retrieval operation."""
+
+    __tablename__ = "source_fetch_attempts"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('started', 'success', 'empty', 'unavailable', 'rate_limited', "
+            "'invalid', 'blocked', 'failed')",
+            name="ck_source_fetch_attempts_status",
+        ),
+        CheckConstraint("attempt_count >= 0", name="ck_source_fetch_attempts_attempt_count"),
+        CheckConstraint("result_count >= 0", name="ck_source_fetch_attempts_result_count"),
+        Index("ix_source_fetch_attempts_source_created", "source_id", "created_at"),
+        Index("ix_source_fetch_attempts_run_created", "research_run_id", "created_at"),
+    )
+
+    source_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("sources.id", ondelete="RESTRICT"), nullable=False
+    )
+    research_run_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("research_runs.id", ondelete="RESTRICT"), nullable=False
+    )
+    adapter_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    country_code: Mapped[str] = mapped_column(String(3), nullable=False)
+    indicator_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    start_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="started")
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    http_status: Mapped[int | None] = mapped_column(Integer)
+    error_code: Mapped[str | None] = mapped_column(String(80))
+    result_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    request_url: Mapped[str | None] = mapped_column(Text)
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(
+        JSON_DOCUMENT, nullable=False, default=dict
+    )
+
+
 class Evidence(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """A captured source excerpt or data point with collection provenance."""
 
