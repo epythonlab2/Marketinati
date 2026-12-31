@@ -6,8 +6,8 @@ from pydantic import ValidationError
 
 from backend.app.ai.contracts import GenerationRequest, GenerationResponse
 from backend.app.ai.grounding import (
-    EvidenceSnippet,
     PROMPT_VERSION,
+    EvidenceSnippet,
     ResearchAnswer,
     ResearchOutputError,
     build_research_request,
