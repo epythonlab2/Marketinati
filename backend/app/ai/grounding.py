@@ -1,5 +1,7 @@
 """Evidence-grounded prompt construction and response validation."""
 
+from __future__ import annotations
+
 import json
 from enum import StrEnum
 from typing import Any
@@ -64,7 +66,7 @@ class ResearchPromptInput(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def require_unique_evidence_ids(self) -> "ResearchPromptInput":
+    def require_unique_evidence_ids(self) -> ResearchPromptInput:
         ids = [item.evidence_id for item in self.evidence]
         if len(ids) != len(set(ids)):
             raise ValueError("Evidence identifiers must be unique within a request.")
@@ -106,7 +108,7 @@ class ResearchClaim(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def validate_claim_evidence(self) -> "ResearchClaim":
+    def validate_claim_evidence(self) -> ResearchClaim:
         if len(self.evidence_ids) != len(set(self.evidence_ids)):
             raise ValueError("Evidence identifiers must not be duplicated in a claim.")
         quote_ids = {item.evidence_id for item in self.evidence_quotes}
