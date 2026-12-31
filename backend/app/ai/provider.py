@@ -29,5 +29,10 @@ class AIProviderError(Exception):
 class AIProvider(Protocol):
     """Async contract implemented by local or hosted model providers."""
 
-    async def generate(self, request: GenerationRequest) -> GenerationResponse:
-        """Generate text and return provider-neutral metadata."""
+    async def generate(
+        self,
+        request: GenerationRequest,
+        *,
+        timeout: float,
+    ) -> GenerationResponse:
+        """Generate text within the caller-supplied timeout and normalize the result."""
