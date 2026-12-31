@@ -70,7 +70,8 @@ class Settings(BaseSettings):
     @classmethod
     def validate_ai_base_url(cls, value: str) -> str:
         """Accept HTTP(S) endpoints without embedded credentials or URL fragments."""
-        parsed = urlsplit(value.strip())
+        normalized = value.strip()
+        parsed = urlsplit(normalized)
         if (
             parsed.scheme not in {"http", "https"}
             or not parsed.hostname
@@ -80,7 +81,7 @@ class Settings(BaseSettings):
             or parsed.fragment
         ):
             raise ValueError("AI_BASE_URL must be an HTTP(S) URL without credentials or query data.")
-        return value.rstrip("/")
+        return normalized.rstrip("/")
 
 
 @lru_cache
