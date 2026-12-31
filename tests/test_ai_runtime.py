@@ -1,5 +1,5 @@
-from pydantic import ValidationError
 import pytest
+from pydantic import ValidationError
 
 from backend.app.ai.contracts import GenerationRequest, GenerationResponse, GenerationUsage
 from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
@@ -79,6 +79,10 @@ def test_generation_request_validates_prompt_and_generation_bounds() -> None:
         GenerationRequest(user_prompt="prompt", max_tokens=9_000)
     with pytest.raises(ValidationError):
         GenerationRequest(user_prompt="prompt", temperature=2.1)
+    with pytest.raises(ValidationError):
+        GenerationRequest(user_prompt="prompt", output_schema={"bad": object()})
+    with pytest.raises(ValidationError):
+        GenerationRequest(user_prompt="prompt", output_schema={"description": "x" * 33_000})
 
 
 def test_generation_response_uses_normalized_provider_metadata() -> None:
