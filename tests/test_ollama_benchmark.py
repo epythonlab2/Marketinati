@@ -8,6 +8,7 @@ from scripts.ai.benchmark_ollama import (
     parse_response_metrics,
     summarize_trials,
     validate_local_base_url,
+    resource_measurement_pass,
 )
 
 
@@ -119,18 +120,8 @@ def test_benchmark_memory_sampler_takes_immediate_and_final_samples(monkeypatch)
     assert sampler.peak_rss_bytes == 250
 
 
-def test_zero_memory_measurement_is_not_a_valid_resource_pass() -> None:
-    from scripts.ai.benchmark_ollama import summarize_trials
-
-    summary = summarize_trials(
-        [{
-            "profile_id": "short",
-            "mode": "warm",
-            "wall_seconds": 1.0,
-            "output_tokens_per_second": 10.0,
-            "peak_ollama_rss_mib": 0.0,
-        }]
-    )[0]
-
-    assert summary["successful_trials"] == 1
-    assert summary["peak_ollama_rss_mib"] == 0.0
+def test_resource_acceptance_requires_a_real_measurement_within_limit() -> None:
+    assert not resource_measurement_pass(0, 8192, False)
+    assert not resource_measurement_pass(8193, 8192, False)
+    assert not resource_measurement_pass(4096, 8192, True)
+    assert resource_measurement_pass(4096, 8192, False)
