@@ -28,4 +28,10 @@ has been benchmarked.
 
 ## Research grounding
 
-Research workflows should use `build_research_request` and `generate_research_answer` rather than passing raw source text directly to a provider. The versioned prompt treats retrieved content as untrusted data. The backend validates the strict response schema, verifies that cited evidence IDs were included in the original request, and checks exact source quotations before returning factual claims. See [the grounding safeguards](../../../docs/ai/grounding-safeguards.md) for the retry policy and known limitation: exact quotation matching does not prove semantic entailment.
+Research workflows should use `build_research_request` and `generate_research_answer` rather than passing raw source text directly to a provider. The versioned prompt treats retrieved content as untrusted data. The backend validates the strict response schema, verifies that cited evidence IDs were included in the original request, and checks exact source quotations before returning factual claims.
+
+See [the grounding safeguards](../../../docs/ai/grounding-safeguards.md) for the retry policy and the known limitation: exact quotation matching does not prove semantic entailment.
+
+## Local Ollama adapter
+
+Use `create_ai_provider(settings)` from `factory.py`; it lazily returns a cached provider instance and does not contact Ollama during construction. The Ollama adapter accepts only loopback URLs, sends non-streaming requests, forwards structured-output schemas, normalizes token usage, and serializes inference calls on the provider instance. It never downloads models or sends API keys. `AI_MODEL` stays unset until the target-machine benchmark is reviewed. `AI_CONTEXT_SIZE` defaults to 4096 and is bounded to 256-8192 tokens.
