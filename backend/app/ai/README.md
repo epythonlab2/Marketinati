@@ -6,10 +6,11 @@ or module import.
 
 ## Provider implementation
 
-Implement `AIProvider.generate(GenerationRequest)` and return a `GenerationResponse`.
-Adapters must translate provider-specific failures to `AIProviderError` using the stable
-`AIErrorCategory` values. Do not include credentials, raw provider responses, request headers,
-or sensitive prompt content in exception messages or logs.
+Implement `AIProvider.generate(GenerationRequest, timeout=...)` and return a
+`GenerationResponse`. The caller supplies the timeout explicitly. Adapters must translate
+provider-specific failures to `AIProviderError` using the stable `AIErrorCategory` values.
+Do not include credentials, raw provider responses, request headers, or sensitive prompt
+content in exception messages or logs.
 
 Requests bound prompt sizes, output-token limits, and optional temperature. Structured output
 is represented by an optional JSON Schema object; adapter implementations are responsible for
