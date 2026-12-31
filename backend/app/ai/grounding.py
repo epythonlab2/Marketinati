@@ -24,7 +24,7 @@ the supplied material cannot support an answer. Never invent facts, sources, or 
 """
 
 
-class ClaimType(StrEnum):
+class ClaimType(enum.StrEnum):
     """Allowed epistemic classifications for generated research claims."""
 
     FACT = "fact"
@@ -140,7 +140,7 @@ class ResearchOutputError(ValueError):
 
 def build_research_request(
     question: str,
-    evidence: list[EvidenceSnippet] | list[dict[str, Any]],
+    evidence: list[EvidenceSnippet] | list[dict[str, typing.Any]],
     *,
     max_tokens: int = 2_048,
 ) -> GenerationRequest:
