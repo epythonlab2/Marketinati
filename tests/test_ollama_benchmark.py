@@ -100,3 +100,37 @@ def test_benchmark_endpoint_must_be_loopback_only() -> None:
         validate_local_base_url("http://example.com:11434")
     with pytest.raises(ValueError):
         validate_local_base_url("http://user:password@127.0.0.1:11434")
+
+
+def test_benchmark_memory_sampler_takes_immediate_and_final_samples(monkeypatch) -> None:
+    from scripts.ai import benchmark_ollama
+
+    samples = iter([100, 250, 150])
+    monkeypatch.setattr(
+        benchmark_ollama,
+        "sample_ollama_rss_bytes",
+        lambda: next(samples),
+    )
+    sampler = benchmark_ollama.OllamaMemorySampler(interval_seconds=10)
+
+    sampler.start()
+    sampler.stop()
+
+    assert sampler.peak_rss_bytes == 250
+
+
+def test_zero_memory_measurement_is_not_a_valid_resource_pass() -> None:
+    from scripts.ai.benchmark_ollama import summarize_trials
+
+    summary = summarize_trials(
+        [{
+            "profile_id": "short",
+            "mode": "warm",
+            "wall_seconds": 1.0,
+            "output_tokens_per_second": 10.0,
+            "peak_ollama_rss_mib": 0.0,
+        }]
+    )[0]
+
+    assert summary["successful_trials"] == 1
+    assert summary["peak_ollama_rss_mib"] == 0.0
