@@ -14,9 +14,9 @@ _RETRYABLE_PROVIDER_ERRORS = {
     AIErrorCategory.PROVIDER_ERROR,
 }
 _VALIDATION_FEEDBACK = (
-    "The previous response failed the required JSON or evidence-reference validation. "
+    "The previous response failed the required JSON or evidence-quotation validation. "
     "Return only a corrected JSON object matching the supplied schema. Use only evidence IDs "
-    "present in the input. Do not add unsupported factual claims."
+    "and exact quotations present in the input. Do not add unsupported factual claims."
 )
 
 
@@ -24,7 +24,7 @@ async def generate_research_answer(
     provider: AIProvider,
     request: GenerationRequest,
     *,
-    allowed_evidence_ids: set[str] | frozenset[str],
+    evidence_by_id: dict[str, str],
     timeout: float,
     max_retries: int,
 ) -> ResearchAnswer:
@@ -57,7 +57,7 @@ async def generate_research_answer(
             continue
 
         try:
-            return parse_research_answer(response.text, allowed_evidence_ids)
+            return parse_research_answer(response.text, evidence_by_id)
         except ResearchOutputError:
             if attempt >= max_retries:
                 raise
