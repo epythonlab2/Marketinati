@@ -25,3 +25,7 @@ Credentials are stored as `SecretStr`, excluded from settings representations an
 settings output. The default configuration targets a local Ollama endpoint but does not require
 Ollama to be installed or running. Model selection remains unset until the target Linux machine
 has been benchmarked.
+
+## Research grounding
+
+Research workflows should use `build_research_request` and `generate_research_answer` rather than passing raw source text directly to a provider. The versioned prompt treats retrieved content as untrusted data. The backend validates the strict response schema, verifies that cited evidence IDs were included in the original request, and checks exact source quotations before returning factual claims. See [the grounding safeguards](../../../docs/ai/grounding-safeguards.md) for the retry policy and known limitation: exact quotation matching does not prove semantic entailment.
