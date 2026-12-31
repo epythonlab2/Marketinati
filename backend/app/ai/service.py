@@ -3,7 +3,12 @@
 import asyncio
 
 from backend.app.ai.contracts import GenerationRequest
-from backend.app.ai.grounding import ResearchAnswer, ResearchOutputError, parse_research_answer
+from backend.app.ai.grounding import (
+    ResearchAnswer,
+    ResearchOutputError,
+    evidence_content_from_request,
+    parse_research_answer,
+)
 from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
 
 
@@ -24,7 +29,6 @@ async def generate_research_answer(
     provider: AIProvider,
     request: GenerationRequest,
     *,
-    evidence_by_id: dict[str, str],
     timeout: float,
     max_retries: int,
 ) -> ResearchAnswer:
@@ -34,6 +38,7 @@ async def generate_research_answer(
     if not 0 <= max_retries <= 5:
         raise ValueError("AI retry count must be between 0 and 5.")
 
+    evidence_by_id = evidence_content_from_request(request)
     current_request = request
     for attempt in range(max_retries + 1):
         try:
