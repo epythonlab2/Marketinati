@@ -111,7 +111,7 @@ def test_parser_rejects_unknown_evidence_ids_and_extra_fields() -> None:
         }
     )
     with pytest.raises(ResearchOutputError) as error:
-        parse_research_answer(invalid, {"EV-1"})
+        parse_research_answer(invalid, {"EV-1": "9 of 15 respondents."})
     assert error.value.code == "invalid_structure"
 
     with pytest.raises(ResearchOutputError) as error:
@@ -210,7 +210,7 @@ def test_generation_service_sanitizes_unexpected_provider_exceptions() -> None:
             generate_research_answer(
                 FakeProvider(),
                 request,
-                allowed_evidence_ids=set(),
+                evidence_by_id={},
                 timeout=10,
                 max_retries=0,
             )
@@ -225,7 +225,9 @@ def test_generation_service_validates_timeout_and_retry_bounds() -> None:
         async def generate(self, request: GenerationRequest, *, timeout: float):
             return _valid_response()
 
-    request = build_research_request("Summarize.", [{"evidence_id": "EV-1", "content": "9 of 15."}])
+    request = build_research_request(
+        "Summarize.", [{"evidence_id": "EV-1", "content": "9 of 15 respondents."}]
+    )
     with pytest.raises(ValueError):
         asyncio.run(
             generate_research_answer(
