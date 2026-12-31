@@ -1,6 +1,7 @@
 """Lazy provider construction from validated application settings."""
 
 from functools import lru_cache
+from typing import Any
 
 from backend.app.ai.ollama import OllamaProvider
 from backend.app.ai.provider import AIErrorCategory, AIProvider, AIProviderError
@@ -38,3 +39,18 @@ def create_ai_provider(settings: Settings) -> AIProvider:
         settings.ai_temperature,
         settings.ai_context_size,
     )
+
+
+def build_ai_run_metadata(settings: Settings) -> dict[str, Any]:
+    """Return a secret-free provider configuration snapshot for a research run."""
+    return {
+        "ai_provider": settings.ai_provider,
+        "ai_model": settings.ai_model,
+        "ai_model_version": None,
+        "ai_settings": {
+            "context_size": settings.ai_context_size,
+            "timeout_seconds": settings.ai_timeout,
+            "max_retries": settings.ai_max_retries,
+            "temperature": settings.ai_temperature,
+        },
+    }
