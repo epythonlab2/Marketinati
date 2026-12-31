@@ -7,8 +7,8 @@ from pydantic import ValidationError
 from backend.app.ai.contracts import GenerationRequest, GenerationResponse
 from backend.app.ai.grounding import (
     EvidenceSnippet,
-    ResearchOutputError,
     ResearchAnswer,
+    ResearchOutputError,
     build_research_request,
     parse_research_answer,
 )
@@ -47,7 +47,7 @@ def test_prompt_builder_versions_and_isolates_untrusted_source_content() -> None
     assert payload["prompt_version"] == "marketinati.research.v1"
     assert payload["evidence"][0]["content"] == malicious
     assert "untrusted data" in request.system_prompt
-    assert "EV-1" in request.output_schema["$defs"]["ResearchClaim"]["properties"]["evidence_ids"]["items"]["type"] or request.output_schema
+    assert request.output_schema["title"] == "ResearchAnswer"
 
 
 def test_prompt_builder_rejects_duplicate_evidence_ids() -> None:
@@ -143,7 +143,9 @@ def test_generation_service_retries_invalid_output_with_bounded_feedback() -> No
             return self.responses.pop(0)
 
     provider = FakeProvider()
-    request = build_research_request("Summarize.", [{"evidence_id": "EV-1", "content": "9 of 15."}])
+    request = build_research_request(
+        "Summarize.", [{"evidence_id": "EV-1", "content": "9 of 15."}]
+    )
     answer = asyncio.run(
         generate_research_answer(
             provider,
