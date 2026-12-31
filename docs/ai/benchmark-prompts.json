@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "notice": "All prompts and evidence are synthetic performance fixtures, not real market evidence. The target token counts are approximate sizing targets; Ollama prompt_eval_count is authoritative.",
+  "profiles": [
+    {
+      "id": "short-extraction",
+      "target_input_tokens": 384,
+      "output_tokens": 128,
+      "question": "Extract the most frequently reported delivery issue and cite the relevant evidence IDs.",
+      "evidence_templates": [
+        "Synthetic interview participant reported that delivery arrival estimates changed after checkout.",
+        "Synthetic survey response described difficulty comparing delivery fees before confirming an order.",
+        "Synthetic support log recorded a complaint about a missing delivery status update.",
+        "Synthetic usability note observed that the fee breakdown was difficult to locate."
+      ]
+    },
+    {
+      "id": "evidence-summary",
+      "target_input_tokens": 1200,
+      "output_tokens": 256,
+      "question": "Summarize the recurring customer problems in the supplied synthetic evidence. Separate observations from interpretations and cite evidence IDs.",
+      "evidence_templates": [
+        "Synthetic interview participant reported that delivery arrival estimates changed after checkout and requested a clearer time window.",
+        "Synthetic survey response described difficulty comparing delivery fees before confirming an order and said the fee appeared late.",
+        "Synthetic support log recorded a complaint about a missing delivery status update after an order was accepted.",
+        "Synthetic usability note observed that the fee breakdown was difficult to locate on a small mobile display.",
+        "Synthetic merchant interview described uncertainty about when a courier would arrive to collect a prepared order.",
+        "Synthetic questionnaire response requested a notification when the courier was assigned to an order.",
+        "Synthetic observation recorded that a participant returned to the previous screen to review the final delivery price.",
+        "Synthetic interview note said that delivery delays were more frustrating when no revised arrival estimate was provided."
+      ]
+    },
+    {
+      "id": "multi-source-comparison",
+      "target_input_tokens": 3000,
+      "output_tokens": 384,
+      "question": "Compare the supplied synthetic source records. Identify repeated themes, disagreements, and evidence gaps without treating repeated records as independent confirmation.",
+      "evidence_templates": [
+        "Synthetic interview participant reported that delivery arrival estimates changed after checkout and requested a clearer time window.",
+        "Synthetic survey response described difficulty comparing delivery fees before confirming an order and said the fee appeared late.",
+        "Synthetic support log recorded a complaint about a missing delivery status update after an order was accepted.",
+        "Synthetic usability note observed that the fee breakdown was difficult to locate on a small mobile display.",
+        "Synthetic merchant interview described uncertainty about when a courier would arrive to collect a prepared order.",
+        "Synthetic questionnaire response requested a notification when the courier was assigned to an order.",
+        "Synthetic observation recorded that a participant returned to the previous screen to review the final delivery price.",
+        "Synthetic interview note said that delivery delays were more frustrating when no revised arrival estimate was provided."
+      ]
+    },
+    {
+      "id": "long-context-synthesis",
+      "target_input_tokens": 5500,
+      "output_tokens": 512,
+      "question": "Synthesize the supplied synthetic market-research evidence. Report only supportable findings, identify contradictions and missing information, and preserve evidence IDs.",
+      "evidence_templates": [
+        "Synthetic interview participant reported that delivery arrival estimates changed after checkout and requested a clearer time window.",
+        "Synthetic survey response described difficulty comparing delivery fees before confirming an order and said the fee appeared late.",
+        "Synthetic support log recorded a complaint about a missing delivery status update after an order was accepted.",
+        "Synthetic usability note observed that the fee breakdown was difficult to locate on a small mobile display.",
+        "Synthetic merchant interview described uncertainty about when a courier would arrive to collect a prepared order.",
+        "Synthetic questionnaire response requested a notification when the courier was assigned to an order.",
+        "Synthetic observation recorded that a participant returned to the previous screen to review the final delivery price.",
+        "Synthetic interview note said that delivery delays were more frustrating when no revised arrival estimate was provided."
+      ]
+    }
+  ]
+}
