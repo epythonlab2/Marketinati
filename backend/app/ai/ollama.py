@@ -6,8 +6,8 @@ import asyncio
 import json
 import urllib.error
 import urllib.parse
-import urllib.request
 import typing
+import urllib.request
 
 from pydantic import ValidationError
 
