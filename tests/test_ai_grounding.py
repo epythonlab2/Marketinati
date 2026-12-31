@@ -25,6 +25,9 @@ def _valid_response() -> GenerationResponse:
                         "text": "The supplied survey recorded 9 of 15 respondents.",
                         "claim_type": "fact",
                         "evidence_ids": ["EV-1"],
+                        "evidence_quotes": [
+                            {"evidence_id": "EV-1", "quote": "9 of 15 respondents."}
+                        ],
                         "uncertainty": "",
                     }
                 ],
@@ -87,7 +90,7 @@ def test_research_answer_requires_evidence_for_facts_and_uncertainty_for_inferen
 
 def test_parser_rejects_unknown_evidence_ids_and_extra_fields() -> None:
     with pytest.raises(ResearchOutputError) as error:
-        parse_research_answer(_valid_response().text, {"EV-OTHER"})
+        parse_research_answer(_valid_response().text, {"EV-OTHER": "Other evidence."})
     assert error.value.code == "unknown_evidence_reference"
 
     invalid = json.dumps(
@@ -97,6 +100,9 @@ def test_parser_rejects_unknown_evidence_ids_and_extra_fields() -> None:
                     "text": "A supported fact.",
                     "claim_type": "fact",
                     "evidence_ids": ["EV-1"],
+                    "evidence_quotes": [
+                        {"evidence_id": "EV-1", "quote": "9 of 15 respondents."}
+                    ],
                     "uncertainty": "",
                     "unapproved_field": True,
                 }
@@ -107,6 +113,10 @@ def test_parser_rejects_unknown_evidence_ids_and_extra_fields() -> None:
     with pytest.raises(ResearchOutputError) as error:
         parse_research_answer(invalid, {"EV-1"})
     assert error.value.code == "invalid_structure"
+
+    with pytest.raises(ResearchOutputError) as error:
+        parse_research_answer(_valid_response().text, {"EV-1": "Different source text."})
+    assert error.value.code == "evidence_quote_mismatch"
 
 
 def test_parser_accepts_unknown_when_no_evidence_is_available() -> None:
@@ -150,7 +160,7 @@ def test_generation_service_retries_invalid_output_with_bounded_feedback() -> No
         generate_research_answer(
             provider,
             request,
-            allowed_evidence_ids={"EV-1"},
+            evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
             timeout=10,
             max_retries=1,
         )
@@ -178,7 +188,7 @@ def test_generation_service_does_not_retry_authentication_errors() -> None:
             generate_research_answer(
                 provider,
                 request,
-                allowed_evidence_ids=set(),
+                evidence_by_id={},
                 timeout=10,
                 max_retries=3,
             )
@@ -219,12 +229,16 @@ def test_generation_service_validates_timeout_and_retry_bounds() -> None:
     with pytest.raises(ValueError):
         asyncio.run(
             generate_research_answer(
-                FakeProvider(), request, allowed_evidence_ids={"EV-1"}, timeout=0, max_retries=0
+                FakeProvider(), request,
+                evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
+                timeout=0, max_retries=0
             )
         )
     with pytest.raises(ValueError):
         asyncio.run(
             generate_research_answer(
-                FakeProvider(), request, allowed_evidence_ids={"EV-1"}, timeout=10, max_retries=6
+                FakeProvider(), request,
+                evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
+                timeout=10, max_retries=6
             )
         )
