@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -163,12 +162,14 @@ async def create_user_note(
         research_run_id=research_run_id,
         title=title,
         filename=None,
-        items=[{
-            "title": title,
-            "content": content,
-            "context": context,
-            "reference_url": reference_url,
-        }],
+        items=[
+            {
+                "title": title,
+                "content": content,
+                "context": context,
+                "reference_url": reference_url,
+            }
+        ],
     )
 
 
@@ -203,9 +204,7 @@ def parse_csv_evidence(payload: bytes, filename: str) -> tuple[str, list[dict[st
         rows: list[dict[str, str | None]] = []
         for row_number, row in enumerate(reader, start=1):
             if row_number > MAX_CSV_ROWS:
-                raise UserEvidenceValidationError(
-                    f"CSV must not exceed {MAX_CSV_ROWS} data rows."
-                )
+                raise UserEvidenceValidationError(f"CSV must not exceed {MAX_CSV_ROWS} data rows.")
             if None in row:
                 raise UserEvidenceValidationError(
                     f"CSV row {row_number} has more values than the header."
@@ -218,12 +217,14 @@ def parse_csv_evidence(payload: bytes, filename: str) -> tuple[str, list[dict[st
             reference = _reference_url(
                 _clean_text(row.get("reference_url"), f"row {row_number} reference_url")
             )
-            rows.append({
-                "title": title,
-                "content": content,
-                "context": context,
-                "reference_url": reference,
-            })
+            rows.append(
+                {
+                    "title": title,
+                    "content": content,
+                    "context": context,
+                    "reference_url": reference,
+                }
+            )
         if not rows:
             raise UserEvidenceValidationError("CSV must contain at least one data row.")
     except csv.Error as exc:

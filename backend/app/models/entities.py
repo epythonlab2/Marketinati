@@ -162,7 +162,13 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ),
         UniqueConstraint("project_id", "canonical_url", name="uq_sources_project_url"),
         CheckConstraint("source_origin IN ('public', 'user_provided')", name="ck_sources_origin"),
-        CheckConstraint("(source_origin = 'public' AND canonical_url IS NOT NULL) OR (source_origin = 'user_provided' AND canonical_url IS NULL)", name="ck_sources_origin_url"),
+        CheckConstraint(
+            (
+                "(source_origin = 'public' AND canonical_url IS NOT NULL) "
+                "OR (source_origin = 'user_provided' AND canonical_url IS NULL)"
+            ),
+            name="ck_sources_origin_url",
+        ),
         Index("ix_sources_project_type", "project_id", "source_type"),
         Index("ix_sources_fetch_status", "fetch_status"),
     )
@@ -191,7 +197,6 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     evidence_items: Mapped[list[Evidence]] = relationship(
         back_populates="source", passive_deletes="all"
     )
-
 
 
 class SourceFetchAttempt(UUIDPrimaryKeyMixin, TimestampMixin, Base):

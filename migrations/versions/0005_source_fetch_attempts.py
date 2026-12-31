@@ -29,7 +29,9 @@ def upgrade() -> None:
         sa.Column("http_status", sa.Integer(), nullable=True),
         sa.Column("error_code", sa.String(length=80), nullable=True),
         sa.Column("result_count", sa.Integer(), nullable=False, server_default="0"),
-        sa.Column("started_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column(
+            "started_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
         sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("request_url", sa.Text(), nullable=True),
         sa.Column(
@@ -38,10 +40,17 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.text("'{}'::jsonb"),
         ),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
         sa.CheckConstraint(
-            "status IN ('started', 'success', 'empty', 'unavailable', 'rate_limited', 'invalid', 'blocked', 'failed')",
+            (
+                "status IN ('started', 'success', 'empty', 'unavailable', "
+                "'rate_limited', 'invalid', 'blocked', 'failed')"
+            ),
             name="ck_source_fetch_attempts_status",
         ),
         sa.CheckConstraint("attempt_count >= 0", name="ck_source_fetch_attempts_attempt_count"),

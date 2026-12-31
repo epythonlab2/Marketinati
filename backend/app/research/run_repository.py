@@ -10,11 +10,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.models import ResearchRun
-from backend.app.schemas.reproducibility import ReproducibilitySnapshot
 from backend.app.research.run_lifecycle import (
     ResearchRunStatus,
     recover_interrupted_run,
 )
+from backend.app.schemas.reproducibility import ReproducibilitySnapshot
 
 
 async def create_or_get_active_research_run(

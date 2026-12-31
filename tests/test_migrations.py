@@ -8,7 +8,7 @@ def test_alembic_has_one_initial_head() -> None:
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["0005_source_fetch_attempts"]
+    assert script.get_heads() == ["0006_wikidata_fetch_attempts"]
     revision = script.get_revision("0005_source_fetch_attempts")
     assert revision is not None
     assert revision.down_revision == "0004_research_run_reproducibility"

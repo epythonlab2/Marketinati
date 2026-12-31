@@ -33,8 +33,11 @@ router = APIRouter()
 
 def _failure_status(code: str) -> str:
     if code in {
-        "source_not_approved", "source_not_eligible", "dataset_not_approved",
-        "geography_not_approved", "indicator_not_approved",
+        "source_not_approved",
+        "source_not_eligible",
+        "dataset_not_approved",
+        "geography_not_approved",
+        "indicator_not_approved",
     }:
         return "blocked"
     if code == "rate_limited":
@@ -42,8 +45,12 @@ def _failure_status(code: str) -> str:
     if code in {"network_unavailable", "upstream_unavailable"}:
         return "unavailable"
     if code.startswith("malformed") or code in {
-        "invalid_observation", "observation_mismatch", "response_too_large",
-        "redirect_rejected", "unsafe_destination", "pagination_limit",
+        "invalid_observation",
+        "observation_mismatch",
+        "response_too_large",
+        "redirect_rejected",
+        "unsafe_destination",
+        "pagination_limit",
     }:
         return "invalid"
     return "failed"
@@ -171,7 +178,11 @@ async def retrieve_world_bank_evidence(
                 )
             )
             if not record.is_valid:
-                raise AppError(502, "invalid_normalized_evidence", "World Bank observations failed evidence validation.")
+                raise AppError(
+                    502,
+                    "invalid_normalized_evidence",
+                    "World Bank observations failed evidence validation.",
+                )
             _, was_created = await persist_normalized_evidence(session, record)
             if was_created:
                 created += 1

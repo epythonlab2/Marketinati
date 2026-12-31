@@ -147,9 +147,11 @@ def test_policy_failure_is_recorded_without_network_or_evidence(monkeypatch):
     monkeypatch.setattr(
         world_bank_api,
         "WorldBankIndicatorsAdapter",
-        lambda: FakeAdapter(error=WorldBankRetrievalError(
-            "dataset_not_approved", "Dataset-level retrieval approval is missing."
-        )),
+        lambda: FakeAdapter(
+            error=WorldBankRetrievalError(
+                "dataset_not_approved", "Dataset-level retrieval approval is missing."
+            )
+        ),
     )
     payload = WorldBankRetrievalRequest(
         research_run_id=run.id,
