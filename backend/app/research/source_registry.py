@@ -6,44 +6,21 @@ verify external content, and an eligible result is not retrieval authorization.
 
 from __future__ import annotations
 
+import re
+from datetime import datetime
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
+from urllib.parse import urlparse
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    Field,
-    field_validator,
-    model_validator,
-)
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 SUPPORTED_SOURCE_CATEGORIES = {
-    "website",
-    "news",
-    "government",
-    "dataset",
-    "social",
-    "report",
-    "other",
+    "website", "news", "government", "dataset", "social", "report", "other"
 }
-
-SUPPORTED_ACCESS_METHODS = {
-    "manual",
-    "public_download",
-    "public_api",
-    "user_upload",
-}
-
+SUPPORTED_ACCESS_METHODS = {"manual", "public_download", "public_api", "user_upload"}
 SUPPORTED_UPDATE_CADENCES = {
-    "real_time",
-    "daily",
-    "weekly",
-    "monthly",
-    "quarterly",
-    "annual",
-    "irregular",
-    "unknown",
+    "real_time", "daily", "weekly", "monthly", "quarterly", "annual", "irregular", "unknown"
 }
 
 
@@ -71,6 +48,55 @@ class EligibilityStatus(StrEnum):
     NEEDS_REVIEW = "needs-review"
 
 
+class WorldBankRetrievalApproval(BaseModel):
+    """Explicit dataset-level approval for the fixed World Bank Indicators adapter."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    adapter_id: Literal["world_bank_indicators_v2"]
+    approved: bool
+    dataset_name: str = Field(min_length=1, max_length=200)
+    dataset_source_id: int = Field(ge=1, strict=True)
+    country_codes: list[str] = Field(min_length=1, max_length=50)
+    indicator_codes: list[str] = Field(min_length=1, max_length=100)
+    license_identifier: str = Field(min_length=1, max_length=120)
+    license_url: str = Field(min_length=1, max_length=500)
+    attribution: str = Field(min_length=1, max_length=500)
+    verified_at: datetime
+
+    @field_validator("country_codes")
+    @classmethod
+    def validate_country_codes(cls, values: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(value.strip().upper() for value in values))
+        if not cleaned or any(not re.fullmatch(r"[A-Z]{3}", value) for value in cleaned):
+            raise ValueError("World Bank country codes must be ISO 3166-1 alpha-3 codes.")
+        return cleaned
+
+    @field_validator("indicator_codes")
+    @classmethod
+    def validate_indicator_codes(cls, values: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(value.strip().upper() for value in values))
+        pattern = r"[A-Z0-9]{1,12}(?:\.[A-Z0-9]{1,12}){0,8}"
+        if not cleaned or any(not re.fullmatch(pattern, value) for value in cleaned):
+            raise ValueError("World Bank indicator codes contain unsupported characters.")
+        return cleaned
+
+    @field_validator("license_url")
+    @classmethod
+    def validate_license_url(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("license_url must be an HTTPS URL.")
+        return value
+
+    @field_validator("verified_at")
+    @classmethod
+    def require_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("verified_at must include a timezone.")
+        return value
+
+
 class SourceRegistryMetadata(BaseModel):
     """Structured metadata required to register and assess a source."""
 
@@ -91,6 +117,7 @@ class SourceRegistryMetadata(BaseModel):
     reliability_notes: str | None = None
     limitations: list[str] = Field(default_factory=list)
     provenance_notes: str | None = None
+    world_bank_approval: WorldBankRetrievalApproval | None = None
 
     @field_validator("category")
     @classmethod
@@ -114,10 +141,8 @@ class SourceRegistryMetadata(BaseModel):
         return normalized
 
     @field_validator(
-        "permitted_use_restrictions",
-        "geographic_coverage",
-        "language_coverage",
-        "limitations",
+        "permitted_use_restrictions", "geographic_coverage",
+        "language_coverage", "limitations",
     )
     @classmethod
     def clean_string_lists(cls, values: list[str]) -> list[str]:
@@ -128,14 +153,13 @@ class SourceRegistryMetadata(BaseModel):
     def validate_origin_and_access_method(self) -> Self:
         if self.origin == SourceOrigin.USER_PROVIDED:
             if self.access_method != "user_upload":
-                raise ValueError(
-                    "User-provided material must use the user_upload access method."
-                )
+                raise ValueError("User-provided material must use the user_upload access method.")
             if not self.provenance_notes:
                 raise ValueError("User-provided material requires provenance notes.")
+            if self.world_bank_approval is not None:
+                raise ValueError("User-provided material cannot authorize public retrieval.")
         elif self.access_method == "user_upload":
             raise ValueError("Public sources cannot use the user_upload access method.")
-
         return self
 
 
@@ -181,153 +205,65 @@ def evaluate_source_eligibility(
     metadata: SourceRegistryMetadata,
     context: EligibilityContext | None = None,
 ) -> EligibilityResult:
-    """Evaluate metadata without retrieving or independently verifying a source.
-
-    Public sources require explicit permission and a supported access method.
-    Unknown or ambiguous permission requires review. Explicit restrictions and
-    unsupported access methods are ineligible.
-
-    User-provided material is assessed only as material supplied by the user.
-    It is not classified as a verified public source or authorized for retrieval.
-    """
+    """Evaluate metadata without retrieving or independently verifying a source."""
 
     reasons: list[EligibilityReason] = []
     context = context or EligibilityContext()
-
     if metadata.origin == SourceOrigin.USER_PROVIDED:
         reasons.append(
             EligibilityReason(
                 code="user_provided_material",
-                message=(
-                    "Material was supplied by the user and is not independently "
-                    "verified as a public source."
-                ),
+                message="Material was supplied by the user and is not independently verified as a public source.",
             )
         )
         return EligibilityResult(status=EligibilityStatus.ELIGIBLE, reasons=reasons)
 
     if metadata.access_method not in SUPPORTED_ACCESS_METHODS:
-        reasons.append(
-            EligibilityReason(
-                code="unsupported_access_method",
-                message=(
-                    f"Access method '{metadata.access_method}' is not supported "
-                    "by the registry."
-                ),
-            )
-        )
-
+        reasons.append(EligibilityReason(
+            code="unsupported_access_method",
+            message=f"Access method '{metadata.access_method}' is not supported by the registry.",
+        ))
     if metadata.permission_status == PermissionStatus.RESTRICTED:
-        reasons.append(
-            EligibilityReason(
-                code="use_restricted",
-                message="The source has explicitly restricted permitted use.",
-            )
-        )
+        reasons.append(EligibilityReason(code="use_restricted", message="The source has explicitly restricted permitted use."))
     elif metadata.permission_status == PermissionStatus.UNKNOWN:
-        reasons.append(
-            EligibilityReason(
-                code="permission_unknown",
-                message="Permitted use has not been established.",
-            )
-        )
+        reasons.append(EligibilityReason(code="permission_unknown", message="Permitted use has not been established."))
     elif metadata.permission_status == PermissionStatus.AMBIGUOUS:
-        reasons.append(
-            EligibilityReason(
-                code="permission_ambiguous",
-                message="The source's permitted-use conditions are ambiguous.",
-            )
-        )
-
+        reasons.append(EligibilityReason(code="permission_ambiguous", message="The source's permitted-use conditions are ambiguous."))
     if metadata.permitted_use_restrictions:
-        reasons.append(
-            EligibilityReason(
-                code="restrictions_require_review",
-                message=(
-                    "Declared permitted-use restrictions must be checked against "
-                    "the intended activity before use."
-                ),
-            )
-        )
-
+        reasons.append(EligibilityReason(
+            code="restrictions_require_review",
+            message="Declared permitted-use restrictions must be checked against the intended activity before use.",
+        ))
     if not metadata.canonical_location:
-        reasons.append(
-            EligibilityReason(
-                code="canonical_location_missing",
-                message="The source has no recorded canonical location.",
-            )
-        )
-
+        reasons.append(EligibilityReason(code="canonical_location_missing", message="The source has no recorded canonical location."))
     if not metadata.publisher:
-        reasons.append(
-            EligibilityReason(
-                code="publisher_missing",
-                message="The source publisher has not been identified.",
-            )
-        )
+        reasons.append(EligibilityReason(code="publisher_missing", message="The source publisher has not been identified."))
 
     if context.required_geography:
         if not metadata.geographic_coverage:
-            reasons.append(
-                EligibilityReason(
-                    code="geographic_coverage_unknown",
-                    message=(
-                        "Geographic coverage is not recorded, so the required "
-                        "geography cannot be confirmed."
-                    ),
-                )
-            )
-        elif not _coverage_matches(
-            context.required_geography,
-            metadata.geographic_coverage,
-        ):
-            reasons.append(
-                EligibilityReason(
-                    code="geographic_coverage_mismatch",
-                    message=(
-                        "The declared geographic coverage does not include "
-                        f"'{context.required_geography}'."
-                    ),
-                )
-            )
-
+            reasons.append(EligibilityReason(code="geographic_coverage_unknown", message="Geographic coverage is not recorded."))
+        elif not _coverage_matches(context.required_geography, metadata.geographic_coverage):
+            reasons.append(EligibilityReason(
+                code="geographic_coverage_mismatch",
+                message=f"The declared geographic coverage does not include '{context.required_geography}'.",
+            ))
     if context.required_language:
         if not metadata.language_coverage:
-            reasons.append(
-                EligibilityReason(
-                    code="language_coverage_unknown",
-                    message=(
-                        "Language coverage is not recorded, so the required "
-                        "language cannot be confirmed."
-                    ),
-                )
-            )
-        elif not _coverage_matches(
-            context.required_language,
-            metadata.language_coverage,
-        ):
-            reasons.append(
-                EligibilityReason(
-                    code="language_coverage_mismatch",
-                    message=(
-                        "The declared language coverage does not include "
-                        f"'{context.required_language}'."
-                    ),
-                )
-            )
+            reasons.append(EligibilityReason(code="language_coverage_unknown", message="Language coverage is not recorded."))
+        elif not _coverage_matches(context.required_language, metadata.language_coverage):
+            reasons.append(EligibilityReason(
+                code="language_coverage_mismatch",
+                message=f"The declared language coverage does not include '{context.required_language}'.",
+            ))
 
     ineligible_codes = {
-        "unsupported_access_method",
-        "use_restricted",
-        "geographic_coverage_mismatch",
-        "language_coverage_mismatch",
+        "unsupported_access_method", "use_restricted",
+        "geographic_coverage_mismatch", "language_coverage_mismatch",
     }
-
     if any(reason.code in ineligible_codes for reason in reasons):
         status = EligibilityStatus.INELIGIBLE
     elif reasons:
         status = EligibilityStatus.NEEDS_REVIEW
     else:
         status = EligibilityStatus.ELIGIBLE
-
     return EligibilityResult(status=status, reasons=reasons)

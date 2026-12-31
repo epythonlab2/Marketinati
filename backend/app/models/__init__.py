@@ -9,6 +9,7 @@ from backend.app.models.entities import (
     Report,
     ResearchRun,
     Source,
+    SourceFetchAttempt,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "Report",
     "ResearchRun",
     "Source",
+    "SourceFetchAttempt",
 ]

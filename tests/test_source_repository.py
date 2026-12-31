@@ -183,3 +183,18 @@ def test_list_sources_rejects_unsafe_pagination(limit: int, offset: int) -> None
         session.scalars.assert_not_awaited()
 
     asyncio.run(exercise())
+
+
+def test_create_source_can_record_explicit_terms_review() -> None:
+    session = SimpleNamespace(add=Mock(), flush=AsyncMock())
+
+    async def exercise() -> None:
+        source = await create_source(
+            session,
+            project_id=uuid4(),
+            canonical_url="https://api.worldbank.org/v2",
+            terms_reviewed=True,
+        )
+        assert source.terms_reviewed is True
+
+    asyncio.run(exercise())
