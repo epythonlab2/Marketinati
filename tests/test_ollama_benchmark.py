@@ -6,6 +6,7 @@ from scripts.ai.benchmark_ollama import (
     build_profile_prompt,
     cpu_only_status,
     parse_response_metrics,
+    resource_measurement_pass,
     summarize_trials,
     validate_local_base_url,
 )
@@ -100,3 +101,27 @@ def test_benchmark_endpoint_must_be_loopback_only() -> None:
         validate_local_base_url("http://example.com:11434")
     with pytest.raises(ValueError):
         validate_local_base_url("http://user:password@127.0.0.1:11434")
+
+
+def test_benchmark_memory_sampler_takes_immediate_and_final_samples(monkeypatch) -> None:
+    from scripts.ai import benchmark_ollama
+
+    samples = iter([100, 250, 150])
+    monkeypatch.setattr(
+        benchmark_ollama,
+        "sample_ollama_rss_bytes",
+        lambda: next(samples),
+    )
+    sampler = benchmark_ollama.OllamaMemorySampler(interval_seconds=10)
+
+    sampler.start()
+    sampler.stop()
+
+    assert sampler.peak_rss_bytes == 250
+
+
+def test_resource_acceptance_requires_a_real_measurement_within_limit() -> None:
+    assert not resource_measurement_pass(0, 8192, False)
+    assert not resource_measurement_pass(8193, 8192, False)
+    assert not resource_measurement_pass(4096, 8192, True)
+    assert resource_measurement_pass(4096, 8192, False)
