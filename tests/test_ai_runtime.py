@@ -81,8 +81,9 @@ def test_generation_request_validates_prompt_and_generation_bounds() -> None:
         GenerationRequest(user_prompt="prompt", temperature=2.1)
     with pytest.raises(ValidationError):
         GenerationRequest(user_prompt="prompt", output_schema={"bad": object()})
+    large_schema = {"description": "x" * 33_000}
     with pytest.raises(ValidationError):
-        GenerationRequest(user_prompt="prompt", output_schema={"description": "x" * 33_000})
+        GenerationRequest(user_prompt="prompt", output_schema=large_schema)
 
 
 def test_generation_response_uses_normalized_provider_metadata() -> None:
