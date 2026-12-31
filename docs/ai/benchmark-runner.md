@@ -36,11 +36,11 @@ uv run python scripts/ai/benchmark_ollama.py \
 
 Replace approved-model:tag with the exact tag that was manually installed. Run one candidate at a time. The script sends sequential requests, unloads the model before each cold trial, and keeps it loaded for warm trials.
 
-The default benchmark profiles target approximately 384, 1,200, 3,000, and 5,500 input tokens. Actual prompt token counts reported by Ollama are recorded in the JSON output. The script uses a 4,096-token context and bounded output lengths to keep comparisons consistent.
+The default benchmark profiles target approximately 384, 1,200, 3,000, and 5,500 input tokens. Actual prompt token counts reported by Ollama are recorded in the JSON output. Use an 8,192-token context so the longest profile fits; keep this context size and the bounded output lengths identical across candidates. The application runtime may still use its separate 4,096-token default.
 
 ## Output and interpretation
 
-Reports are written to artifacts/ai-benchmark/ and are ignored by Git. Preserve the JSON report locally and include its measurements in the candidate comparison.
+Reports are written to artifacts/ai-benchmark/ and are ignored by Git. Preserve the JSON report locally and include its measurements in the candidate comparison. A run with zero or unavailable RSS samples is failed, not measured.
 
 The report records:
 
