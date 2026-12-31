@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import enum
 import json
-from enum import StrEnum
-from typing import Any
+import typing
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
