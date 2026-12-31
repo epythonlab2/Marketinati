@@ -55,7 +55,11 @@ def test_ollama_provider_translates_and_normalizes_generation() -> None:
     assert payload["model"] == "qwen3:4b"
     assert payload["stream"] is False
     assert payload["format"] == _request().output_schema
-    assert payload["options"] == {"temperature": 0.4, "num_predict": 128}
+    assert payload["options"] == {
+        "temperature": 0.4,
+        "num_predict": 128,
+        "num_ctx": 4096,
+    }
     assert payload["messages"][0]["role"] == "system"
     assert response.provider == "ollama"
     assert response.model == "qwen3:4b"
@@ -209,12 +213,14 @@ def test_provider_factory_is_lazy_and_reuses_local_provider() -> None:
         AI_PROVIDER="ollama",
         AI_MODEL=None,
         AI_BASE_URL="http://127.0.0.1:11434",
+        AI_CONTEXT_SIZE=2048,
     )
 
     first = create_ai_provider(settings)
     second = create_ai_provider(settings)
 
     assert isinstance(first, OllamaProvider)
+    assert first.context_size == 2048
     assert first is second
 
 
