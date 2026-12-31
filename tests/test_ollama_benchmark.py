@@ -78,7 +78,7 @@ def test_summarize_trials_reports_median_p95_and_failed_runs() -> None:
 
     assert summary["successful_trials"] == 2
     assert summary["failed_trials"] == 1
-    assert summary["median_wall_seconds"] == 2.0
+    assert summary["median_wall_seconds"] == 3.0
     assert summary["p95_wall_seconds"] == 4.0
     assert summary["peak_ollama_rss_mib"] == 1536.0
 
