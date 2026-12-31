@@ -237,6 +237,7 @@ pnpm-debug.log*
 !.env.example
 
 # Local application data
+artifacts/ai-benchmark/
 *.sqlite
 *.sqlite3
 *.db
