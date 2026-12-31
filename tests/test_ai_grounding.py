@@ -134,7 +134,7 @@ def test_parser_accepts_unknown_when_no_evidence_is_available() -> None:
         }
     )
 
-    answer = parse_research_answer(raw, set())
+    answer = parse_research_answer(raw, {})
 
     assert answer.claims[0].claim_type.value == "unknown"
 
@@ -154,13 +154,13 @@ def test_generation_service_retries_invalid_output_with_bounded_feedback() -> No
 
     provider = FakeProvider()
     request = build_research_request(
-        "Summarize.", [{"evidence_id": "EV-1", "content": "9 of 15."}]
+        "Summarize.",
+        [{"evidence_id": "EV-1", "content": "Synthetic survey records 9 of 15 respondents."}],
     )
     answer = asyncio.run(
         generate_research_answer(
             provider,
             request,
-            evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
             timeout=10,
             max_retries=1,
         )
@@ -188,7 +188,6 @@ def test_generation_service_does_not_retry_authentication_errors() -> None:
             generate_research_answer(
                 provider,
                 request,
-                evidence_by_id={},
                 timeout=10,
                 max_retries=3,
             )
@@ -231,9 +230,10 @@ def test_generation_service_validates_timeout_and_retry_bounds() -> None:
     with pytest.raises(ValueError):
         asyncio.run(
             generate_research_answer(
-                FakeProvider(), request,
-                evidence_by_id={"EV-1": "Synthetic survey records 9 of 15 respondents."},
-                timeout=0, max_retries=0
+                FakeProvider(),
+                request,
+                timeout=0,
+                max_retries=0,
             )
         )
     with pytest.raises(ValueError):
