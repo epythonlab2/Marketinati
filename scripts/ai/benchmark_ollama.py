@@ -315,13 +315,20 @@ def run_trial(
 ) -> dict[str, typing.Any]:
     """Run one sequential cold or warm inference and sample peak Ollama RSS."""
     if mode == "cold":
-        subprocess.run(
-            ["ollama", "stop", model],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=30,
-        )
+        try:
+            subprocess.run(
+                ["ollama", "stop", model],
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=30,
+            )
+        except subprocess.SubprocessError as exc:
+            return {
+                "profile_id": profile["id"],
+                "mode": mode,
+                "error": f"{type(exc).__name__}: unable to unload model before cold run.",
+            }
 
     payload = {
         "model": model,
@@ -476,7 +483,9 @@ def main() -> int:
         (float(item.get("peak_ollama_rss_mib", 0)) for item in trials),
         default=0,
     )
-    has_errors = any("error" in item for item in trials)
+    has_errors = any(
+        "error" in item or item.get("memory_sampling_error") for item in trials
+    )
     cpu_only_pass = all(item["cpu_only"] for item in cpu_checks)
     resource_pass = not resource_exceeded and max_peak <= args.max_rss_mib
     report = {
