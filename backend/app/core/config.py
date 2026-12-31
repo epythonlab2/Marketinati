@@ -19,7 +19,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_url: str | None = Field(default=None, validation_alias="DATABASE_URL")
 
-    ai_provider: str = Field(default="ollama", validation_alias="AI_PROVIDER")
+    ai_provider: str = Field(
+        default="ollama", min_length=1, max_length=40, validation_alias="AI_PROVIDER"
+    )
     ai_model: str | None = Field(default=None, validation_alias="AI_MODEL")
     ai_base_url: str = Field(
         default="http://127.0.0.1:11434", validation_alias="AI_BASE_URL"
