@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from math import isfinite
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from math import isfinite
 from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -120,7 +120,10 @@ class UrllibTransport:
             with opener.open(request, timeout=timeout) as response:
                 body = response.read(max_bytes + 1)
                 if len(body) > max_bytes:
-                    raise WorldBankRetrievalError("response_too_large", "World Bank response exceeded the size limit.", request_count=request_count)
+                    raise WorldBankRetrievalError(
+                        "response_too_large",
+                        "World Bank response exceeded the size limit.",
+                    )
                 return HttpResponse(
                     response.status,
                     {key.lower(): value for key, value in response.headers.items()},

@@ -45,6 +45,7 @@ def approved_source():
     }
     return SimpleNamespace(
         source_origin="public",
+        publisher="World Bank",
         terms_reviewed=True,
         canonical_url="https://api.worldbank.org/v2",
         metadata_json={"registry": registry},
@@ -104,6 +105,7 @@ def test_approval_schema_requires_timezone_and_valid_codes():
         "adapter_id": "world_bank_indicators_v2",
         "approved": True,
         "dataset_name": "World Development Indicators",
+        "dataset_source_id": 2,
         "country_codes": ["eth"],
         "indicator_codes": ["sp.pop.totl"],
         "license_identifier": "CC BY 4.0",
