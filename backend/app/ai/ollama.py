@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import typing
 import urllib.error
 import urllib.parse
-import typing
 import urllib.request
 
 from pydantic import ValidationError
