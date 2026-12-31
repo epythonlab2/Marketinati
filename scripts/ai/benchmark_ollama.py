@@ -248,6 +248,13 @@ def summarize_trials(trials: list[dict[str, typing.Any]]) -> list[dict[str, typi
     return summaries
 
 
+def resource_measurement_pass(
+    peak_rss_mib: float, limit_mib: float, resource_exceeded: bool
+) -> bool:
+    """Require a real positive RSS measurement within the configured ceiling."""
+    return not resource_exceeded and 0 < peak_rss_mib <= limit_mib
+
+
 def cpu_only_status(ollama_ps: str, model: str) -> bool:
     """Confirm the selected model is loaded and its processor column says CPU."""
     model_base = model.split(":", maxsplit=1)[0]
@@ -494,7 +501,9 @@ def main() -> int:
         for item in trials
     )
     cpu_only_pass = all(item["cpu_only"] for item in cpu_checks)
-    resource_pass = not resource_exceeded and 0 < max_peak <= args.max_rss_mib
+    resource_pass = resource_measurement_pass(
+        max_peak, args.max_rss_mib, resource_exceeded
+    )
     report = {
         "schema_version": 1,
         "started_at": datetime.datetime.now(datetime.UTC).isoformat(),
