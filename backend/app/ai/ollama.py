@@ -58,11 +58,15 @@ class OllamaProvider:
         base_url: str,
         model: str | None,
         temperature: float = 0.2,
+        context_size: int = 4096,
     ) -> None:
         self.base_url = validate_ollama_base_url(base_url)
         self.model = model.strip() if model is not None and model.strip() else None
         self.temperature = temperature
+        self.context_size = context_size
         self._inference_lock = asyncio.Lock()
+        if not 256 <= context_size <= 8192:
+            raise ValueError("AI context size must be between 256 and 8192 tokens.")
         if not 0.0 <= temperature <= 2.0:
             raise ValueError("AI temperature must be between 0 and 2.")
         if self.model is not None and len(self.model) > 128:
@@ -94,6 +98,7 @@ class OllamaProvider:
                     self.temperature if request.temperature is None else request.temperature
                 ),
                 "num_predict": request.max_tokens,
+                "num_ctx": self.context_size,
             },
         }
         if request.output_schema is not None:
