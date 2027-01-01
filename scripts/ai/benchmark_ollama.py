@@ -73,13 +73,13 @@ def sample_ollama_rss_bytes() -> int:
         capture_output=True,
         check=False,
         text=True,
-        timeout=5,
+        timeout=15,
     )
     if result.returncode != 0:
         raise OSError("Unable to sample process memory.")
 
     total_kib = 0
-    markers = ("ollama serve", "ollama runner", "ollama_llama_server")
+    markers = ("ollama serve", "ollama runner", "ollama_llama_server", "llama-server")
     for line in result.stdout.splitlines():
         fields = line.strip().split(maxsplit=1)
         if len(fields) != 2:
@@ -452,9 +452,20 @@ def main() -> int:
     cpu_checks = []
     resource_exceeded = False
 
+    total_trials = sum(args.cold_runs + args.warm_runs for _ in profiles)
+    trial_number = 0
+
     for profile in profiles:
         for mode, count in (("cold", args.cold_runs), ("warm", args.warm_runs)):
-            for _ in range(count):
+            for run_number in range(1, count + 1):
+                trial_number += 1
+                print(
+                    f"[{trial_number}/{total_trials}] Starting "
+                    f"profile={profile['id']} mode={mode} "
+                    f"run={run_number}/{count}...",
+                    flush=True,
+                )
+                trial_started = time.perf_counter()
                 trial = run_trial(
                     args.model,
                     profile,
@@ -464,6 +475,20 @@ def main() -> int:
                     timeout=args.timeout,
                 )
                 trials.append(trial)
+                elapsed = time.perf_counter() - trial_started
+                if "error" in trial:
+                    print(
+                        f"[{trial_number}/{total_trials}] FAILED "
+                        f"after {elapsed:.1f}s: {trial['error']}",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        f"[{trial_number}/{total_trials}] Completed "
+                        f"in {elapsed:.1f}s; "
+                        f"RSS={trial.get('peak_ollama_rss_mib')} MiB",
+                        flush=True,
+                    )
                 peak = trial.get("peak_ollama_rss_mib", 0)
                 if peak and float(peak) > args.max_rss_mib:
                     resource_exceeded = True

@@ -131,3 +131,24 @@ def test_resource_acceptance_requires_a_real_measurement_within_limit() -> None:
     assert not resource_measurement_pass(8193, 8192, False)
     assert not resource_measurement_pass(4096, 8192, True)
     assert resource_measurement_pass(4096, 8192, False)
+
+
+def test_sample_ollama_rss_includes_llama_server_process(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from scripts.ai import benchmark_ollama
+
+    monkeypatch.setattr(
+        benchmark_ollama.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0,
+            stdout=(
+                "100 /usr/local/bin/ollama serve\n"
+                "2048 /usr/local/lib/ollama/llama-server --model model.gguf\n"
+                "512 /usr/bin/python3 unrelated-process\n"
+            ),
+        ),
+    )
+
+    assert benchmark_ollama.sample_ollama_rss_bytes() == 2148 * 1024
