@@ -238,6 +238,7 @@ pnpm-debug.log*
 
 # Local application data
 artifacts/ai-benchmark/
+artifacts/ai-evaluation/
 *.sqlite
 *.sqlite3
 *.db

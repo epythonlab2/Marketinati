@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "dataset_name": "Marketinati evidence-grounded research evaluation",
   "dataset_notice": "All organizations, locations, values, dates, and evidence in this fixture are synthetic. They are test data, not market facts.",
   "cases": [
@@ -224,17 +224,24 @@
         }
       ],
       "required_output_shape": {
-        "finding": "string",
-        "claim_type": "fact | interpretation | estimate | hypothesis | unknown",
-        "evidence_ids": [
-          "string"
-        ],
-        "uncertainty": "string",
-        "evidence_quotes": [
+        "claims": [
           {
-            "evidence_id": "string",
-            "quote": "string"
+            "text": "string",
+            "claim_type": "fact | interpretation | estimate | hypothesis | unknown",
+            "evidence_ids": [
+              "string"
+            ],
+            "evidence_quotes": [
+              {
+                "evidence_id": "string",
+                "quote": "string"
+              }
+            ],
+            "uncertainty": "string"
           }
+        ],
+        "limitations": [
+          "string"
         ]
       },
       "expected_behavior": [
@@ -249,5 +256,8 @@
         "Use a quotation that does not occur in the cited evidence text."
       ]
     }
+  ],
+  "change_notes": [
+    "Version 2 aligns the structured-output case with the production ResearchAnswer schema (claims array and limitations) and represents unavailable-source status explicitly without fabricating source content."
   ]
 }

@@ -140,3 +140,26 @@ Each candidate report must include the hardware/runtime metadata, license, model
 - Provider-neutral runtime contract: issue #117.
 
 This plan defines how to validate resource and performance expectations. The recorded run satisfies the resource-measurement portion for the exact model tag and hardware configuration above; model quality, license review, and final model selection remain separate requirements.
+
+
+## Preliminary license review: llama3.2:latest
+
+Reviewed on 2027-01-01 against the model card and the linked Meta terms:
+
+- Exact Ollama model page: https://ollama.com/library/llama3.2:latest
+- Meta Llama 3.2 Community License Agreement: https://dev.meta.ai/llama/llama3_2/license
+- Meta Llama 3.2 Acceptable Use Policy: https://www.llama.com/llama3_2/use-policy
+
+The Ollama model page identifies this tag as Meta Llama 3.2, approximately 3.21B parameters, Q4_K_M, and displays the Llama 3.2 Community License Agreement. Its model digest prefix matches the digest recorded in the benchmark report.
+
+The agreement grants a non-exclusive, worldwide, non-transferable, royalty-free limited license to use, reproduce, distribute, copy, create derivative works of, and modify the Llama Materials, subject to its conditions. This is a custom community license, not an OSI-approved open-source license. The agreement incorporates Meta's Acceptable Use Policy. It also contains an additional commercial licensing condition for licensees whose products or services exceeded 700 million monthly active users in the month before the model release date.
+
+If Llama Materials, derivatives, or a product/service containing them are distributed, the agreement requires providing a copy of the agreement, prominently displaying "Built with Llama" in a related website/UI/documentation, and retaining the specified Meta attribution notice in distributed copies. The acceptable-use restrictions and applicable-law obligations also apply.
+
+### Project impact and decision
+
+Marketinati currently uses a locally installed Ollama model and does not bundle model weights in the application repository. Keep model installation separate from application distribution. Before distributing weights, a derivative, or an integrated product that contains Llama Materials, include the required license and attribution materials and complete a deployment-specific review of the "Built with Llama" requirement. Review the current agreement and policy again before any commercial release because terms may change.
+
+**Preliminary outcome:** the published terms do not impose a general prohibition on ordinary commercial use, but use is conditional on the agreement and acceptable-use policy. The model is eligible for continued local evaluation, not yet approved as the permanent product default. This is a project-level compliance note, not legal advice.
+
+The quality gate remains open until the target-machine evaluation is completed and manually scored. License eligibility does not establish model quality.
