@@ -45,7 +45,7 @@ Each timestamped JSON report contains:
 - Dataset name, version, case count, and change notes.
 - Provider/model settings without API secrets, prompt version, actual request temperature/token limit, timeout, retry count, and execution mode.
 - Each case's question, synthetic evidence, expected/forbidden behavior, request schema metadata, repetitions, latency, raw provider responses, token usage when returned, validation outcome, and parsed answer.
-- Empty manual-scoring fields and a pending model-license review section.
+- Empty manual-scoring fields and the preliminary Llama 3.2 license-review result, with release checks still noted.
 
 Reports can contain complete model outputs and source evidence. Keep them local and review them before sharing. The output directory is Git-ignored. Do not commit raw evaluation artifacts or real/private customer evidence.
 
