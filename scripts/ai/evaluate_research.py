@@ -241,11 +241,16 @@ async def run_evaluation(
             "execution": "sequential_single_event_loop",
         },
         "model_review": {
-            "license_name": None,
-            "license_source_url": None,
-            "license_review_date": None,
-            "use_restrictions": None,
-            "decision": "pending_manual_review",
+            "license_name": "Llama 3.2 Community License Agreement",
+            "license_source_url": "https://dev.meta.ai/llama/llama3_2/license",
+            "acceptable_use_policy_url": "https://www.llama.com/llama3_2/use-policy",
+            "review_date": "2027-01-01",
+            "review_status": "preliminary_project_review",
+            "decision": "eligible_for_evaluation_not_approved_as_default",
+            "notes": (
+                "Review the current terms and deployment-specific redistribution obligations "
+                "before commercial release."
+            ),
         },
         "runs": runs,
         "summary": {
