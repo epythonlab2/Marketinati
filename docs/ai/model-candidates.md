@@ -1,6 +1,6 @@
 # Local model candidate shortlist
 
-This is a benchmark shortlist, not a model selection. No model has been downloaded or tested on the target computer as part of this document. The default remains unset until the Linux reference-machine results and the evidence-grounded quality evaluation are reviewed.
+This is a benchmark shortlist, not a final model selection. One candidate has now been measured on the Linux reference computer. No default is approved until the evidence-grounded quality evaluation and license review are complete.
 
 ## First-pass candidates
 
@@ -12,6 +12,27 @@ This is a benchmark shortlist, not a model selection. No model has been download
 | llama3.2:3b | 2.0 GB | Meta Llama 3.2 Community License | Optional comparison only after confirming that the license terms fit the intended use. |
 
 Published package size is not runtime memory usage. Context KV cache, runtime allocations, model loading, and the Ollama server add memory. All candidates must be measured with the same 8,192-token context and the 8 GiB process-tree RSS ceiling.
+
+## Measured candidate
+
+### llama3.2:latest
+
+- Status: performance measured; not approved as the default.
+- Exact model identity: 3.2B parameters, GGUF, Q4_K_M.
+- Digest: `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72`.
+- Download size: 2,019,393,189 bytes.
+- Runtime: Ollama 0.32.3, Linux, Intel Core i5-6200U @ 2.30 GHz, 4 logical CPUs, approximately 15.5 GiB RAM.
+- Context: 8,192 tokens; sequential concurrency of one.
+- Trials: 3 cold and 5 warm for each of four profiles (32 total).
+- Result: all 32 trials completed; CPU-only and resource checks passed.
+- Maximum sampled Ollama RSS: 3,121.03 MiB (approximately 3.05 GiB), below the 8 GiB ceiling.
+- Slowest measured workload: long-context synthesis, 375.11-second cold median and 51.43-second warm median.
+- License: not captured in the benchmark report; verify the exact tag's applicable license and terms before adoption.
+- Quality: not evaluated by this performance benchmark. Evidence-grounding and structured-output evaluation remains required.
+
+The tested tag is `llama3.2:latest`. Do not silently equate it with the separately listed `llama3.2:3b` tag; retain the exact tested tag and digest when reproducing this result.
+
+Full measurements and limitations are recorded in [performance-budget.md](performance-budget.md). The raw report is retained locally under the Git-ignored `artifacts/ai-benchmark/` directory.
 
 ## Deferred or excluded candidates
 

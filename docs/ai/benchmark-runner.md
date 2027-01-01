@@ -1,6 +1,6 @@
 # Running the local Ollama benchmark
 
-The benchmark is intended for the Linux reference computer only: Intel Core i5, 16 GB RAM, CPU-only inference, and an 8 GiB combined Ollama/model-runner RSS ceiling.
+The benchmark is intended for the Linux reference computer: Intel Core i5, 16 GB RAM, CPU-only inference, and an 8 GiB combined Ollama/model-runner RSS ceiling. The recorded reference run used an Intel Core i5-6200U @ 2.30 GHz with 4 logical CPUs.
 
 ## Before running
 
@@ -30,11 +30,13 @@ uv run python scripts/ai/benchmark_ollama.py \
   --context-size 8192 \
   --cold-runs 3 \
   --warm-runs 5 \
-  --timeout 300 \
+  --timeout 600 \
   --max-rss-mib 8192
 ~~~
 
 Replace approved-model:tag with the exact tag that was manually installed. Run one candidate at a time. The script sends sequential requests, unloads the model before each cold trial, and keeps it loaded for warm trials.
+
+Use a 600-second per-request timeout for the reference machine and these four default workload profiles. The measured long-context cold requests took approximately 375-430 seconds, so the previous 300-second example timeout was insufficient for this workload. The timeout is a safety bound, not a response-time target or an acceptance SLA. If a different machine or workload is used, record the changed timeout with the results.
 
 The default benchmark profiles target approximately 384, 1,200, 3,000, and 5,500 input tokens. Actual prompt token counts reported by Ollama are recorded in the JSON output. Use an 8,192-token context so the longest profile fits; keep this context size and the bounded output lengths identical across candidates. The application runtime may still use its separate 4,096-token default.
 
