@@ -146,6 +146,15 @@ async def evaluate_case(
         "expected_behavior": case.get("expected_behavior", []),
         "forbidden_behavior": case.get("forbidden_behavior", []),
         "required_output_shape": case.get("required_output_shape"),
+        "evidence": [item.model_dump(mode="json") for item in evidence],
+        "request": {
+            "prompt_version": PROMPT_VERSION,
+            "temperature": request.temperature,
+            "max_tokens": request.max_tokens,
+            "output_schema_title": request.output_schema.get("title")
+            if request.output_schema
+            else None,
+        },
         "status": "failed",
         "attempts": [],
         "parsed_answer": None,
@@ -194,6 +203,7 @@ async def run_evaluation(
         raise ValueError("AI_MODEL must identify an already-installed local model.")
     provider = create_ai_provider(settings)
     metadata = build_ai_run_metadata(settings)
+    started_at = dt.datetime.now(dt.UTC).isoformat()
     runs: list[dict[str, typing.Any]] = []
     for repetition in range(1, repetitions + 1):
         for case in dataset["cases"]:
@@ -214,7 +224,7 @@ async def run_evaluation(
 
     return {
         "report_schema_version": 1,
-        "started_at": dt.datetime.now(dt.UTC).isoformat(),
+        "started_at": started_at,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(),
         "dataset": {
             "name": dataset.get("dataset_name"),
@@ -229,6 +239,13 @@ async def run_evaluation(
             "max_retries": max_retries,
             "repetitions": repetitions,
             "execution": "sequential_single_event_loop",
+        },
+        "model_review": {
+            "license_name": None,
+            "license_source_url": None,
+            "license_review_date": None,
+            "use_restrictions": None,
+            "decision": "pending_manual_review",
         },
         "runs": runs,
         "summary": {
