@@ -4,9 +4,9 @@
 
 All model selection and performance claims must be measured on the actual reference computer:
 
-- Operating system: Linux.
-- Processor: Intel Core i5 (record the exact generation and SKU during the run).
-- System memory: 16 GB RAM.
+- Operating system: Linux (Kali GNU/Linux Rolling; kernel 7.1.5+kali-amd64 for the recorded run).
+- Processor: Intel Core i5-6200U @ 2.30 GHz, 2 cores / 4 logical CPUs.
+- System memory: 15,875 MiB (approximately 15.5 GiB).
 - Inference device: CPU only. A candidate run that offloads to a GPU is not comparable.
 - Maximum combined Ollama server and model-runner resident memory: 8 GiB.
 - Maximum active inference operations: one. Requests must be serialized; no concurrent model generations are permitted in the initial local deployment.
@@ -62,6 +62,47 @@ Use the fixed, version-controlled evaluation cases in the AI quality evaluation 
 
 Token counts must be measured using the candidate runtime's tokenizer or reported prompt token counts. Character counts are not a substitute for token counts. If a model cannot accept a profile within the memory ceiling, record the failure rather than silently reducing the prompt.
 
+## Recorded reference-machine benchmark: llama3.2:latest
+
+A full benchmark was completed on 2027-01-01 using the protocol above.
+
+### Model and runtime
+
+- Exact tag: `llama3.2:latest`.
+- Model identity: 3.2B parameters, GGUF, Q4_K_M quantization.
+- Model digest: `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72`.
+- Download size: 2,019,393,189 bytes.
+- Ollama version: 0.32.3.
+- Context size: 8,192 tokens.
+- Trials: 3 cold and 5 warm per profile, 32 total.
+- Request timeout: 600 seconds.
+- Concurrency: one sequential inference.
+- CPU-only check: passed for all four profiles.
+- Resource check: passed.
+- Overall benchmark status: `measured`.
+
+### Results
+
+| Profile | Prompt tokens | Cold median | Cold p95 | Warm median | Warm p95 | Warm tokens/s | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short extraction | 387 | 35.16 s | 35.50 s | 10.36 s | 10.77 s | 6.520 | 3,036.11 MiB |
+| Evidence summary | 1,042 | 85.77 s | 122.57 s | 19.95 s | 20.61 s | 5.006 | 3,109.93 MiB |
+| Multi-source comparison | 2,473 | 229.67 s | 236.49 s | 56.46 s | 85.71 s | 2.996 | 3,117.48 MiB |
+| Long-context synthesis | 4,473 | 375.11 s | 430.14 s | 51.43 s | 51.59 s | 2.078 | 3,121.03 MiB |
+
+The maximum observed combined Ollama RSS was 3,121.03 MiB (approximately 3.05 GiB), below the 8 GiB ceiling. All 32 requests completed, with zero failed trials and no RSS sampling errors. CPU-only execution was confirmed using `ollama ps`.
+
+The long-context profile used 4,473 measured prompt tokens, which is below the nominal 5,000-6,000-token target. Treat these results as the measured workload, not as proof that a 6,000-token prompt has been benchmarked. The benchmark's 100 ms RSS sampling interval may miss shorter memory spikes.
+
+### Interpretation and limitations
+
+This run demonstrates that this exact model tag and configuration fit the resource ceiling on the recorded i5-6200U machine. It also establishes the observed cold and warm latency for these synthetic performance prompts. Long-context cold inference is slow (375.11-second median), and multi-source warm p95 is notably higher than its median.
+
+The benchmark prompts are synthetic performance fixtures. Their responses are not a research-quality evaluation. This result does not establish evidence-grounding accuracy, reliable source attribution, structured-output compliance across the evaluation set, or suitability as Marketinati's default model. The exact tag's license must also be recorded and reviewed before adoption.
+
+Raw report (kept locally; benchmark artifacts are Git-ignored):
+`artifacts/ai-benchmark/llama3.2-latest-20270101T034934Z.json`
+
 ## Performance and resource acceptance
 
 A candidate is eligible for further consideration only when all of the following are true:
@@ -98,4 +139,4 @@ Each candidate report must include the hardware/runtime metadata, license, model
 - Evidence-grounded and structured-output evaluation cases: issue #119.
 - Provider-neutral runtime contract: issue #117.
 
-This plan defines how to validate resource and performance expectations. The target machine measurements are still required before a model or response-time expectation can be finalized.
+This plan defines how to validate resource and performance expectations. The recorded run satisfies the resource-measurement portion for the exact model tag and hardware configuration above; model quality, license review, and final model selection remain separate requirements.
