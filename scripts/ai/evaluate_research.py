@@ -275,7 +275,10 @@ async def run_evaluation(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Evaluate the configured local model using Marketinati's production grounding path."
+        description=(
+            "Evaluate the configured local model using Marketinati's "
+            "production grounding path."
+        )
     )
     parser.add_argument("--dataset", type=pathlib.Path, default=DEFAULT_DATASET)
     parser.add_argument("--output-dir", type=pathlib.Path, default=DEFAULT_OUTPUT)
